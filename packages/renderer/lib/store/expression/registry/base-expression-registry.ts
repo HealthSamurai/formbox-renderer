@@ -5,6 +5,7 @@ import {
   IExpressionRegistry,
   IExpressionSlot,
   IScope,
+  IVariable,
   TargetConstraintDefinition,
 } from "../../../types.ts";
 import type { Element, Expression, OperationOutcomeIssue } from "@formbox/fhir";
@@ -17,6 +18,10 @@ import {
 } from "../../../utilities.ts";
 import { ExpressionSlot, isVariable } from "../slot/expression-slot.ts";
 import { ConstraintSlot } from "../slot/constraint-slot.ts";
+import {
+  findExpressionEvaluator,
+  warnExpressionNotApplied,
+} from "../slot/expression-evaluators.ts";
 import {
   DuplicateVariableNameError,
   ReservedVariableNameError,
@@ -75,16 +80,19 @@ export class BaseExpressionRegistry implements IExpressionRegistry {
     );
 
     definitions.forEach((definition) => {
-      const slot = this.createSlot(definition.expression, "constraint");
-      if (slot) {
-        this.constraints.push(new ConstraintSlot(definition, slot));
-      } else {
+      if (!definition.expression) {
         this.registrationIssues.push(
           makeIssue(
             "invalid",
             `Constraint ${definition.key ? `"${definition.key}"` : "with no key"} is missing an expression.`,
           ),
         );
+        return;
+      }
+
+      const slot = this.createSlot(definition.expression, "constraint");
+      if (slot) {
+        this.constraints.push(new ConstraintSlot(definition, slot));
       }
     });
   }
@@ -95,29 +103,45 @@ export class BaseExpressionRegistry implements IExpressionRegistry {
   ): IExpressionSlot | undefined {
     if (!expression) return undefined;
 
+    const evaluator = findExpressionEvaluator(kind, expression.language);
+    if (!evaluator) {
+      // Unknown language: the extension is not applied, as if it were absent.
+      warnExpressionNotApplied(kind, expression.language);
+      if (expression.name) {
+        // Keep the name resolvable so references read an empty value.
+        this.registerVariable({ name: expression.name, value: undefined });
+      }
+      return undefined;
+    }
+
     const slot: IExpressionSlot = new ExpressionSlot(
       this.coordinator,
       this.environmentProvider,
       kind,
       expression,
+      evaluator,
     );
 
     this.slots.push(slot);
 
     if (isVariable(slot)) {
-      try {
-        this.scope.registerVariable(slot);
-      } catch (error) {
-        if (
-          error instanceof DuplicateVariableNameError ||
-          error instanceof ReservedVariableNameError
-        )
-          this.registrationIssues.push(makeIssue("invalid", error.message));
-        else throw error;
-      }
+      this.registerVariable(slot);
     }
 
     return slot;
+  }
+
+  private registerVariable(variable: IVariable): void {
+    try {
+      this.scope.registerVariable(variable);
+    } catch (error) {
+      if (
+        error instanceof DuplicateVariableNameError ||
+        error instanceof ReservedVariableNameError
+      )
+        this.registrationIssues.push(makeIssue("invalid", error.message));
+      else throw error;
+    }
   }
 
   @computed

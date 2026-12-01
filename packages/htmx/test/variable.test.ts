@@ -627,7 +627,7 @@ describe("@formbox/htmx variable parity", () => {
     expect(html).toContain("because it references unavailable data");
   });
 
-  it("renders unsupported variable language errors", async () => {
+  it("does not apply variables in unknown languages", async () => {
     const questionnaire: Questionnaire = {
       resourceType: "Questionnaire",
       status: "active",
@@ -651,8 +651,8 @@ describe("@formbox/htmx variable parity", () => {
     };
     const html = await render(questionnaire);
 
-    expect(html).toContain("Failed to evaluate variable");
-    expect(html).toContain("due to an unsupported expression language");
+    expect(html).not.toContain("Failed to evaluate");
+    expect(html).not.toContain("unsupported expression language");
   });
 
   it("skips host-resolved x-fhir-query variables without errors", async () => {

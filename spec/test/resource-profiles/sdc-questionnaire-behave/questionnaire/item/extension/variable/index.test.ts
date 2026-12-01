@@ -852,7 +852,7 @@ describe("item variable extension", () => {
     expect(innerMirror.answers[0]?.value).toBe("child");
   });
 
-  it("marks expressions using unsupported languages as invalid", () => {
+  it("does not apply variables in unknown languages", () => {
     const questionnaire: Questionnaire = {
       resourceType: "Questionnaire",
       status: "active",
@@ -870,6 +870,15 @@ describe("item variable extension", () => {
               },
             },
           ],
+          item: [
+            {
+              linkId: "mirror",
+              type: "boolean",
+              extension: [
+                makeCalculatedExpression(undefined, "%unsupportedVar"),
+              ],
+            },
+          ],
         },
       ],
     };
@@ -884,21 +893,16 @@ describe("item variable extension", () => {
     );
     const unsupported = form.scope.lookupNode("unsupported");
     assertGroupNode(unsupported);
+    const mirror = form.scope.lookupNode("mirror");
+    assertQuestionNode(mirror);
 
-    const slot = unsupported.scope.lookupVariable(
-      "unsupportedVar",
-    ) as unknown as IExpressionSlot;
-    expect(slot).toBeDefined();
-    assertDefined(slot);
-    void slot.value;
-    expect(slot.error?.diagnostics).toContain("Failed to evaluate variable");
-    expect(slot.error?.diagnostics).toContain(
-      "due to an unsupported expression language",
-    );
-
-    const issue = unsupported.issues.find((entry) => entry.code === "invalid");
-
-    expect(issue).toBeTruthy();
+    const variable = unsupported.scope.lookupVariable("unsupportedVar");
+    assertDefined(variable);
+    expect(variable.value).toBeUndefined();
+    expect(unsupported.issues).toEqual([]);
+    expect(mirror.issues).toEqual([]);
+    expect(mirror.answers[0]?.value).toBeUndefined();
+    expect(form.issues).toEqual([]);
   });
 
   it("skips host-resolved x-fhir-query variables without errors", () => {
@@ -945,12 +949,9 @@ describe("item variable extension", () => {
       undefined,
     );
 
-    const weightVariable = form.scope.lookupVariable(
-      "weight",
-    ) as unknown as IExpressionSlot;
+    const weightVariable = form.scope.lookupVariable("weight");
     assertDefined(weightVariable);
     expect(weightVariable.value).toBeUndefined();
-    expect(weightVariable.error).toBeUndefined();
     expect(form.issues).toEqual([]);
 
     const weight = form.scope.lookupNode("weight");

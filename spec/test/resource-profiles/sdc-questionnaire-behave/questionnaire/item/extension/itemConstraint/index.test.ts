@@ -238,4 +238,52 @@ describe("item constraint extension", () => {
     expect(form.validateAll()).toBe(true);
     expect(groupList.hasErrors).toBe(false);
   });
+  it("ignores constraints in unknown languages", () => {
+    const constraint = targetConstraint({
+      key: "custom",
+      human: "Custom rule",
+      expression: "false",
+    });
+    const questionnaire: Questionnaire = {
+      resourceType: "Questionnaire",
+      status: "active",
+      item: [
+        {
+          linkId: "nickname",
+          type: "string",
+          extension: [
+            {
+              ...constraint,
+              extension: constraint.extension?.map((entry) =>
+                entry.url === "expression" && entry.valueExpression
+                  ? {
+                      ...entry,
+                      valueExpression: {
+                        ...entry.valueExpression,
+                        language: "text/x-custom",
+                      },
+                    }
+                  : entry,
+              ),
+            },
+          ],
+        },
+      ],
+    };
+
+    const form = new FormStore(
+      en,
+      "r5",
+      "form",
+      questionnaire,
+      undefined,
+      undefined,
+    );
+    const nickname = form.scope.lookupNode("nickname");
+    assertQuestionNode(nickname);
+
+    expect(form.validateAll()).toBe(true);
+    expect(nickname.issues).toEqual([]);
+    expect(form.issues).toEqual([]);
+  });
 });
