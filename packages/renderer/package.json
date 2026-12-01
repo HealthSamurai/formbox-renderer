@@ -49,7 +49,7 @@
   "peerDependencies": {
     "@lhncbc/ucum-lhc": "^7.1.3",
     "classnames": "^2.5.1",
-    "fhirpath": "^4.6.0",
+    "fhirpath": "^4.11.0",
     "mobx": "^6.15.0",
     "mobx-react-lite": "^4.1.1",
     "mobx-utils": "^6.1.1",

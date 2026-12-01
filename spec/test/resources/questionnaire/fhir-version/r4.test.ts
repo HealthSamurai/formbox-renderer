@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FormStore } from "@formbox/renderer/store/form/form-store.ts";
 import en from "@formbox/strings/en";
+import fhirpath from "fhirpath";
 import type { QuestionnaireOf } from "@formbox/renderer";
 
 describe("fhirVersion.r4", () => {
@@ -29,7 +30,16 @@ describe("fhirVersion.r4", () => {
     const item = form.expressionResponse.item?.[0];
     expect(item).toBeDefined();
 
-    const path = (item as { __path__?: { model?: unknown } }).__path__;
-    expect(path?.model).toBe(form.adapter.getFhirpathModel());
+    const path = (item as { __path__?: { ctx?: { model?: unknown } } })
+      .__path__;
+    expect(path?.ctx?.model).toBe(form.adapter.getFhirpathModel());
+    expect(
+      fhirpath.evaluate(
+        item,
+        "linkId",
+        undefined,
+        form.adapter.getFhirpathModel(),
+      ),
+    ).toEqual(["display-1"]);
   });
 });

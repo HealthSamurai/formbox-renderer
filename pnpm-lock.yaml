@@ -93,8 +93,8 @@ importers:
         specifier: 7.1.3
         version: 7.1.3
       fhirpath:
-        specifier: ^4.6.0
-        version: 4.8.2
+        specifier: ^4.11.0
+        version: 4.11.0
       handlebars:
         specifier: ^4.7.9
         version: 4.7.9
@@ -154,8 +154,8 @@ importers:
         specifier: ^2.5.1
         version: 2.5.1
       fhirpath:
-        specifier: ^4.6.0
-        version: 4.8.2
+        specifier: ^4.11.0
+        version: 4.11.0
       fuzzy-search:
         specifier: ^3.2.1
         version: 3.2.1
@@ -484,8 +484,8 @@ importers:
         specifier: ^2.5.1
         version: 2.5.1
       fhirpath:
-        specifier: ^4.6.0
-        version: 4.8.2
+        specifier: ^4.11.0
+        version: 4.11.0
       mobx:
         specifier: ^6.15.0
         version: 6.15.0
@@ -3919,8 +3919,9 @@ packages:
     resolution: {integrity: sha512-TywoWNNRbhoD0BXs1P3ZEScW8W5iKrnbithIl0YH+uCmBd0QpPOA8yc82DS3BIE5Ma6FnBVUsJ7wVUDz4dvOWQ==}
     engines: {node: '>=20'}
 
-  commander@2.20.3:
-    resolution: {integrity: sha512-GpVkmM8vF2vQUkj2LvZmD35JxeJOLCwJ9cUkugyk2nuhbv3+mJvpLYYt+0+USMxE+oj+ey/lJEnhZw75x/OMcQ==}
+  commander@14.0.3:
+    resolution: {integrity: sha512-H+y0Jo/T1RZ9qPP4Eh1pkcQcLRglraJaSLoyOtHxu6AapkjWVCy2Sit1QQ4x3Dng8qDlSsZEet7g5Pq06MvTgw==}
+    engines: {node: '>=20'}
 
   commander@7.2.0:
     resolution: {integrity: sha512-QrWXB+ZQSVPmIWIhtEO9H+gwHaMGYiF5ChvoJ+K9ZGHG/sVsa6yiesAD1GC/x46sET00Xlwo1u49RVVVzvcSkw==}
@@ -4523,9 +4524,9 @@ packages:
       picomatch:
         optional: true
 
-  fhirpath@4.8.2:
-    resolution: {integrity: sha512-69Oq3alLJtnnOda7hk9X46eaiV9ml1r9f/e2mVMybniNjYuxEL1vD0u2QUsOLAMNUz2rv/wF2gw7vX8MDCZqSg==}
-    engines: {node: '>=8.9.0'}
+  fhirpath@4.11.0:
+    resolution: {integrity: sha512-cVrPyAtwsffxgu+eK5yzGNfzPVaH535iduMBhTN5JZFkxMSZdvVfIzCOSFqQkWBoIFZG9aaGDOcXC6i+2tqCVQ==}
+    engines: {node: '>=20.0.0'}
     hasBin: true
 
   file-entry-cache@8.0.0:
@@ -10313,7 +10314,7 @@ snapshots:
 
   commander@14.0.2: {}
 
-  commander@2.20.3: {}
+  commander@14.0.3: {}
 
   commander@7.2.0: {}
 
@@ -10965,13 +10966,14 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.3
 
-  fhirpath@4.8.2:
+  fhirpath@4.11.0:
     dependencies:
       '@lhncbc/ucum-lhc': 5.0.4
       '@loxjs/url-join': 1.0.2
       antlr4: 4.9.3
-      commander: 2.20.3
+      commander: 14.0.3
       date-fns: 1.30.1
+      decimal.js: 10.6.0
       js-yaml: 4.1.1
 
   file-entry-cache@8.0.0:
