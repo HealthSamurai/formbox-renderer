@@ -8,6 +8,7 @@ import { assertDefined } from "@formbox/renderer/utilities.ts";
 import {
   makeAnswerExpression,
   makeVariable,
+  withExpressionLanguage,
 } from "../../../../../../utilities.ts";
 
 import type { QuestionnaireOf } from "@formbox/renderer";
@@ -117,5 +118,41 @@ describe("answerExpression", () => {
     expect(
       mirror.answerOption.inherentOptions.map((entry) => entry.value),
     ).toEqual(["Beta"]);
+  });
+  it("keeps static answer options when the expression language is unknown", () => {
+    const questionnaire: Questionnaire = {
+      resourceType: "Questionnaire",
+      status: "active",
+      item: [
+        {
+          linkId: "color",
+          type: "string",
+          answerOption: [{ valueString: "Red" }, { valueString: "Blue" }],
+          extension: [
+            withExpressionLanguage(
+              makeAnswerExpression("('Green')"),
+              "text/x-custom",
+            ),
+          ],
+        },
+      ],
+    };
+
+    const form = new FormStore(
+      en,
+      "r5",
+      "form",
+      questionnaire,
+      undefined,
+      undefined,
+    );
+    const color = form.scope.lookupNode("color");
+    assertQuestionNode(color);
+
+    expect(color.expressionRegistry.answer).toBeUndefined();
+    expect(
+      color.answerOption.inherentOptions.map((entry) => entry.value),
+    ).toEqual(["Red", "Blue"]);
+    expect(color.issues).toEqual([]);
   });
 });

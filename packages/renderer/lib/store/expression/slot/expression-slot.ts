@@ -8,13 +8,7 @@ import {
   IVariable,
 } from "../../../types.ts";
 import { makeIssue } from "../../../utilities.ts";
-import fhirpath from "fhirpath";
-
-export class UnsupportedExpressionLanguageError extends Error {
-  constructor(language: string | undefined) {
-    super(`Unsupported expression language: ${language ?? "<missing>"}`);
-  }
-}
+import type { ExpressionEvaluator } from "./expression-evaluators.ts";
 
 export class ExpressionSlot implements IExpressionSlot {
   readonly kind: ExpressionSlotKind;
@@ -22,6 +16,7 @@ export class ExpressionSlot implements IExpressionSlot {
   private readonly coordinator: IEvaluationCoordinator;
   private readonly expression: Expression;
   private readonly environmentProvider: IExpressionEnvironmentProvider;
+  private readonly evaluator: ExpressionEvaluator;
 
   @observable.ref
   private _cycle: string[] | undefined;
@@ -34,6 +29,7 @@ export class ExpressionSlot implements IExpressionSlot {
     environmentProvider: IExpressionEnvironmentProvider,
     kind: ExpressionSlotKind,
     expression: Expression,
+    evaluator: ExpressionEvaluator,
   ) {
     makeObservable(this);
 
@@ -41,6 +37,7 @@ export class ExpressionSlot implements IExpressionSlot {
     this.expression = expression;
     this.kind = kind;
     this.environmentProvider = environmentProvider;
+    this.evaluator = evaluator;
   }
 
   @computed
@@ -78,18 +75,11 @@ export class ExpressionSlot implements IExpressionSlot {
     // Hand off to the coordinator so nested slot reads are tracked for cycles.
     return this.coordinator.trackEvaluation(this, () => {
       try {
-        if (this.expression.language !== "text/fhirpath") {
-          throw new UnsupportedExpressionLanguageError(
-            this.expression.language,
-          );
-        }
-
-        const result = fhirpath.evaluate(
-          this.environmentProvider.expressionEnvironment.context,
+        const result = this.evaluator({
           expression,
-          this.environmentProvider.expressionEnvironment,
-          this.environmentProvider.adapter.getFhirpathModel(),
-        );
+          environment: this.environmentProvider.expressionEnvironment,
+          model: this.environmentProvider.adapter.getFhirpathModel(),
+        });
 
         this.setError(undefined);
         return result;
@@ -121,9 +111,6 @@ export class ExpressionSlot implements IExpressionSlot {
 
     if (message.includes("circular dependency")) {
       return "due to a dependency cycle";
-    }
-    if (message.includes("unsupported expression language")) {
-      return "due to an unsupported expression language";
     }
     if (message.includes("undefined environment variable")) {
       return "because it references unavailable data";

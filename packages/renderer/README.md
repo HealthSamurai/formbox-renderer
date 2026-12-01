@@ -27,6 +27,13 @@ Expression-based population is delegated to the host (for example, a server-side
 `itemPopulationContext`, regardless of expression language. Pass the populated
 QuestionnaireResponse to the renderer before editing.
 
+The renderer evaluates expressions written in `text/fhirpath`. An expression in
+any other language (for example `application/x-fhir-query` or `text/cql`) is not
+applied, as if the extension were absent: no error is reported and the item keeps
+its static behaviour (`enableWhen`, `answerOption`, `required`, and so on). A named
+variable in such a language resolves to an empty value. The renderer logs one
+console warning per expression kind and language.
+
 Static `Questionnaire.item.initial` values remain supported for new answers.
 Runtime expressions such as `calculatedExpression`, `enableWhenExpression`, and
 `answerExpression` are evaluated by the renderer.

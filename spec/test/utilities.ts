@@ -210,3 +210,14 @@ export function makeCqfExpression(
     },
   } satisfies Extension;
 }
+
+export function withExpressionLanguage(
+  extension: Extension,
+  language: string,
+): Extension {
+  if (!extension.valueExpression) return extension;
+  return {
+    ...extension,
+    valueExpression: { ...extension.valueExpression, language },
+  };
+}

@@ -20,6 +20,7 @@ import {
   makeCalculatedExpression,
   makeEnableExpression,
   makeVariable,
+  withExpressionLanguage,
 } from "../../../../../../utilities.ts";
 
 import type { QuestionnaireOf } from "@formbox/renderer";
@@ -309,5 +310,65 @@ describe("enableWhenExpression", () => {
     expect(control.responseItems).toHaveLength(0);
 
     expect(form.response.item ?? []).toHaveLength(0);
+  });
+  it("does not apply enableWhen expressions in unknown languages", () => {
+    const questionnaire: Questionnaire = {
+      resourceType: "Questionnaire",
+      status: "active",
+      item: [
+        {
+          linkId: "gate",
+          type: "boolean",
+        },
+        {
+          linkId: "always",
+          type: "string",
+          extension: [
+            withExpressionLanguage(
+              makeEnableExpression(undefined, "false"),
+              "text/x-custom",
+            ),
+          ],
+        },
+        {
+          linkId: "gated",
+          type: "string",
+          enableWhen: [
+            { question: "gate", operator: "=", answerBoolean: true },
+          ],
+          extension: [
+            withExpressionLanguage(
+              makeEnableExpression(undefined, "true"),
+              "text/x-custom",
+            ),
+          ],
+        },
+      ],
+    };
+
+    const form = new FormStore(
+      en,
+      "r5",
+      "form",
+      questionnaire,
+      undefined,
+      undefined,
+    );
+    const gate = form.scope.lookupNode("gate");
+    const always = form.scope.lookupNode("always");
+    const gated = form.scope.lookupNode("gated");
+    assertQuestionNode(gate);
+    assertQuestionNode(always);
+    assertQuestionNode(gated);
+
+    expect(always.expressionRegistry.enableWhen).toBeUndefined();
+    expect(always.isEnabled).toBe(true);
+    expect(gated.isEnabled).toBe(false);
+
+    const gateAnswer = gate.answers[0];
+    assertDefined(gateAnswer);
+    gateAnswer.setValueByUser(true);
+    expect(gated.isEnabled).toBe(true);
+    expect(form.issues).toEqual([]);
   });
 });

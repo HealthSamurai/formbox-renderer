@@ -32,6 +32,10 @@ import type {
 import { AbstractPresentableNode } from "../base/abstract-presentable-node.ts";
 import { GroupListValidator } from "./group-list-validator.ts";
 import {
+  findExpressionEvaluator,
+  warnExpressionNotApplied,
+} from "../expression/slot/expression-evaluators.ts";
+import {
   buildId,
   EXT,
   extractExtensionValue,
@@ -264,9 +268,21 @@ export class GroupListStore
       EXT.CQF_EXPRESSION,
     );
 
-    return expression
-      ? new ExpressionSlot(this.form.coordinator, this, kind, expression)
-      : undefined;
+    if (!expression) return undefined;
+
+    const evaluator = findExpressionEvaluator(kind, expression.language);
+    if (!evaluator) {
+      warnExpressionNotApplied(kind, expression.language);
+      return undefined;
+    }
+
+    return new ExpressionSlot(
+      this.form.coordinator,
+      this,
+      kind,
+      expression,
+      evaluator,
+    );
   }
 
   private getOccurrenceSlotValue(

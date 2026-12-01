@@ -9,6 +9,7 @@ import { assertDefined } from "@formbox/renderer/utilities.ts";
 import {
   makeCalculatedExpression,
   makeVariable,
+  withExpressionLanguage,
 } from "../../../../../../utilities.ts";
 
 import type {
@@ -507,5 +508,44 @@ describe("calculatedExpression", () => {
     weightAnswer.setValueByUser(90);
 
     expect(bmi.answers[0]?.value).toBeCloseTo(27.8, 1);
+  });
+  it("does not apply calculated expressions in unknown languages", () => {
+    const questionnaire: Questionnaire = {
+      resourceType: "Questionnaire",
+      status: "active",
+      item: [
+        {
+          linkId: "score",
+          type: "integer",
+          extension: [
+            withExpressionLanguage(
+              makeCalculatedExpression(undefined, "42"),
+              "text/x-custom",
+            ),
+          ],
+        },
+      ],
+    };
+    const response: QuestionnaireResponse = {
+      resourceType: "QuestionnaireResponse",
+      questionnaire: "Questionnaire/custom-calculated",
+      status: "in-progress",
+      item: [{ linkId: "score", answer: [{ valueInteger: 7 }] }],
+    };
+
+    const form = new FormStore(
+      en,
+      "r5",
+      "form",
+      questionnaire,
+      response,
+      undefined,
+    );
+    const score = form.scope.lookupNode("score");
+    assertQuestionNode(score);
+
+    expect(score.expressionRegistry.calculated).toBeUndefined();
+    expect(score.answers[0]?.value).toBe(7);
+    expect(form.issues).toEqual([]);
   });
 });
