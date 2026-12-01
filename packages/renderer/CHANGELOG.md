@@ -1,5 +1,18 @@
 # @formbox/renderer
 
+## 0.4.3
+
+### Patch Changes
+
+- [#27](https://github.com/HealthSamurai/formbox-renderer/pull/27) [`f38dad7`](https://github.com/HealthSamurai/formbox-renderer/commit/f38dad7a35026733d5c5e3e1da31586a9b51bf9f) Thanks [@xamelon](https://github.com/xamelon)! - Do not apply expressions in languages other than `text/fhirpath` instead of reporting "unsupported expression language". Such an extension behaves as if it were absent: `enableWhenExpression` falls back to static `enableWhen`, `answerExpression` to static `answerOption`, cqf expressions to the static value, and constraints are skipped. Named variables in such languages resolve to an empty value. This covers `application/x-fhir-query` variables that the host resolves during population.
+
+- [#26](https://github.com/HealthSamurai/formbox-renderer/pull/26) [`9e1bbfe`](https://github.com/HealthSamurai/formbox-renderer/commit/9e1bbfe46e07fbc7a02e970ce28be50b64877034) Thanks [@xamelon](https://github.com/xamelon)! - Update FHIRPath to the latest 4.x release, 4.11.0. Raise the renderer peer dependency and the HTMX dependency to `^4.11.0`, remaining compatible with hosts using FHIRPath 4.11 without requiring a migration to 5.x.
+
+- Updated dependencies []:
+  - @formbox/theme@0.4.3
+  - @formbox/fhir@0.4.3
+  - @formbox/strings@0.4.3
+
 ## 0.4.2
 
 ### Patch Changes
