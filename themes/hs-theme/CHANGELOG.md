@@ -1,5 +1,12 @@
 # @formbox/hs-theme
 
+## 0.5.2
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @formbox/theme@0.4.3
+
 ## 0.5.1
 
 ### Patch Changes
