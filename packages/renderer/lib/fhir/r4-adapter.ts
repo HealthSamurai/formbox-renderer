@@ -32,7 +32,7 @@ export class R4Adapter implements IFhirAdapter {
         configurable: false,
         writable: false,
         value: {
-          model: this.getFhirpathModel(),
+          ctx: { model: this.getFhirpathModel() },
           fhirNodeDataType: "QuestionnaireResponse.item",
           propName: "item",
           path: "QuestionnaireResponse.item",
