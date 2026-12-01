@@ -10,6 +10,8 @@ import {
 import { makeIssue } from "../../../utilities.ts";
 import fhirpath from "fhirpath";
 
+const FHIR_QUERY_LANGUAGE = "application/x-fhir-query";
+
 export class UnsupportedExpressionLanguageError extends Error {
   constructor(language: string | undefined) {
     super(`Unsupported expression language: ${language ?? "<missing>"}`);
@@ -70,7 +72,8 @@ export class ExpressionSlot implements IExpressionSlot {
   @computed
   get value(): unknown {
     const expression = this.expression.expression?.trim();
-    if (!expression) {
+    if (!expression || this.expression.language === FHIR_QUERY_LANGUAGE) {
+      // x-fhir-query is resolved by the host during population, not by the renderer.
       this.setError(undefined);
       return undefined;
     }

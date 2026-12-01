@@ -27,6 +27,10 @@ Expression-based population is delegated to the host (for example, a server-side
 `itemPopulationContext`, regardless of expression language. Pass the populated
 QuestionnaireResponse to the renderer before editing.
 
+Variables written in `application/x-fhir-query` are also left to the host: the
+renderer does not run the query and treats such a variable as empty, without
+reporting an error.
+
 Static `Questionnaire.item.initial` values remain supported for new answers.
 Runtime expressions such as `calculatedExpression`, `enableWhenExpression`, and
 `answerExpression` are evaluated by the renderer.

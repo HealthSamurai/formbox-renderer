@@ -655,6 +655,38 @@ describe("@formbox/htmx variable parity", () => {
     expect(html).toContain("due to an unsupported expression language");
   });
 
+  it("skips host-resolved x-fhir-query variables without errors", async () => {
+    const questionnaire: Questionnaire = {
+      resourceType: "Questionnaire",
+      status: "active",
+      url: "Questionnaire/htmx-variable-x-fhir-query",
+      extension: [
+        {
+          url: variableUrl,
+          valueExpression: {
+            name: "weight",
+            language: "application/x-fhir-query",
+            expression:
+              "Observation?subject=Patient/{{%patient.id}}&code=http://loinc.org|29463-7",
+          },
+        },
+      ],
+      item: [
+        {
+          linkId: "weight",
+          type: "decimal",
+          extension: [
+            calculatedExpression("%weight.valueQuantity.value.first()"),
+          ],
+        },
+      ],
+    };
+    const html = await render(questionnaire);
+
+    expect(html).not.toContain("Failed to evaluate");
+    expect(html).toContain('data-fb-question="weight"');
+  });
+
   it("renders evaluation errors from variable runtime failures", async () => {
     const questionnaire: Questionnaire = {
       resourceType: "Questionnaire",

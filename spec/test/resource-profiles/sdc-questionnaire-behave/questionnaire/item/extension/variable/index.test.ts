@@ -901,6 +901,68 @@ describe("item variable extension", () => {
     expect(issue).toBeTruthy();
   });
 
+  it("skips host-resolved x-fhir-query variables without errors", () => {
+    const questionnaire: Questionnaire = {
+      resourceType: "Questionnaire",
+      status: "active",
+      extension: [
+        {
+          url: "http://hl7.org/fhir/StructureDefinition/variable",
+          valueExpression: {
+            name: "weight",
+            language: "application/x-fhir-query",
+            expression:
+              "Observation?subject=Patient/{{%patient.id}}&code=http://loinc.org|29463-7&_sort=-date&_count=1",
+          },
+        },
+        makeVariable("greeting", "'hello'"),
+      ],
+      item: [
+        {
+          linkId: "weight",
+          type: "decimal",
+          extension: [
+            makeCalculatedExpression(
+              undefined,
+              "%weight.valueQuantity.value.first()",
+            ),
+          ],
+        },
+        {
+          linkId: "greeting",
+          type: "string",
+          extension: [makeCalculatedExpression(undefined, "%greeting")],
+        },
+      ],
+    };
+
+    const form = new FormStore(
+      en,
+      "r5",
+      "form",
+      questionnaire,
+      undefined,
+      undefined,
+    );
+
+    const weightVariable = form.scope.lookupVariable(
+      "weight",
+    ) as unknown as IExpressionSlot;
+    assertDefined(weightVariable);
+    expect(weightVariable.value).toBeUndefined();
+    expect(weightVariable.error).toBeUndefined();
+    expect(form.issues).toEqual([]);
+
+    const weight = form.scope.lookupNode("weight");
+    assertQuestionNode(weight);
+    expect(weight.issues).toEqual([]);
+    expect(weight.answers[0]?.value).toBeUndefined();
+
+    const greeting = form.scope.lookupNode("greeting");
+    assertQuestionNode(greeting);
+    expect(greeting.answers[0]?.value).toBe("hello");
+  });
+
   it("records evaluation errors from runtime failures", () => {
     const questionnaire: Questionnaire = {
       resourceType: "Questionnaire",
