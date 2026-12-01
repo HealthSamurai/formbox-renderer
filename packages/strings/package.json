@@ -1,6 +1,6 @@
 {
   "name": "@formbox/strings",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Localized UI strings for Formbox Renderer",
   "private": false,
   "type": "module",

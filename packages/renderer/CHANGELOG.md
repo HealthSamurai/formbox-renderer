@@ -1,5 +1,18 @@
 # @formbox/renderer
 
+## 0.4.2
+
+### Patch Changes
+
+- [#24](https://github.com/HealthSamurai/formbox-renderer/pull/24) [`e801ef6`](https://github.com/HealthSamurai/formbox-renderer/commit/e801ef6372950c1d3c1c50fa039cd529f45c9811) Thanks [@xamelon](https://github.com/xamelon)! - Delegate expression-based population to the host. The renderer no longer evaluates `initialExpression`; `itemPopulationContext` remains ignored. Populate the QuestionnaireResponse before rendering, for example with a server-side `Questionnaire/$populate` operation.
+
+  This removes previously supported client-side `initialExpression` behavior. Static `Questionnaire.item.initial` defaults and runtime expressions remain supported.
+
+- Updated dependencies []:
+  - @formbox/theme@0.4.2
+  - @formbox/fhir@0.4.2
+  - @formbox/strings@0.4.2
+
 ## 0.4.1
 
 ### Patch Changes

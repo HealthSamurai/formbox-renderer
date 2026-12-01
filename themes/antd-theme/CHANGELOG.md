@@ -1,5 +1,12 @@
 # @formbox/antd-theme
 
+## 0.4.2
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @formbox/theme@0.4.2
+
 ## 0.4.1
 
 ### Patch Changes
