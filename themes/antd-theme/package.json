@@ -1,6 +1,6 @@
 {
   "name": "@formbox/antd-theme",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Ant Design theme for Formbox Renderer",
   "private": false,
   "type": "module",
