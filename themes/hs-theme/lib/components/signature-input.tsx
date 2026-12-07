@@ -1,7 +1,7 @@
 import {
   useStrings,
   type SignatureInputProperties,
-  PerfectFreehand as BaseSignatureInput,
+  DrawingCanvas as BaseSignatureInput,
 } from "@formbox/theme";
 import { Button, cn } from "@health-samurai/react-components";
 import { useCallback, useState } from "react";

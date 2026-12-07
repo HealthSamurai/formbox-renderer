@@ -97,6 +97,13 @@ const strings: Strings = {
     signed: "Firmado",
     clearAction: "Borrar firma",
   },
+  drawingPad: {
+    pen: "Lápiz",
+    eraser: "Borrador",
+    color: "Color",
+    lineWidth: "Grosor de línea",
+    clearAction: "Borrar dibujo",
+  },
   spinner: {
     decrease: "Disminuir valor",
     increase: "Aumentar valor",

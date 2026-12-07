@@ -98,6 +98,13 @@ const strings: Strings = {
     signed: "Allekirjoitettu",
     clearAction: "Tyhjennä allekirjoitus",
   },
+  drawingPad: {
+    pen: "Kynä",
+    eraser: "Pyyhekumi",
+    color: "Väri",
+    lineWidth: "Viivan paksuus",
+    clearAction: "Tyhjennä piirros",
+  },
   spinner: {
     decrease: "Pienennä arvoa",
     increase: "Suurenna arvoa",

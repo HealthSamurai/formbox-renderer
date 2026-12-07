@@ -1,7 +1,7 @@
 import {
   useStrings,
   type SignatureInputProperties,
-  PerfectFreehand as BaseSignatureInput,
+  DrawingCanvas as BaseSignatureInput,
 } from "@formbox/theme";
 import { Button, CloseButton, Popover } from "@mantine/core";
 import { IconPencil } from "@tabler/icons-react";

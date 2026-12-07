@@ -98,6 +98,13 @@ const strings: Strings = {
     signed: "Firmato",
     clearAction: "Cancella firma",
   },
+  drawingPad: {
+    pen: "Penna",
+    eraser: "Gomma",
+    color: "Colore",
+    lineWidth: "Spessore linea",
+    clearAction: "Cancella disegno",
+  },
   spinner: {
     decrease: "Riduci valore",
     increase: "Aumenta valore",

@@ -95,6 +95,10 @@ export const ITEM_CONTROLS = [
   "slider",
   "spinner",
   "text-box",
+
+  // attachment (Aidbox item-control system)
+  "signature",
+  "drawing-pad",
 ] as const;
 
 export type ItemControl = (typeof ITEM_CONTROLS)[number];
@@ -122,6 +126,8 @@ export const QUESTION_ITEM_CONTROLS = [
   "slider",
   "spinner",
   "text-box",
+  "signature",
+  "drawing-pad",
 ] as const;
 
 export type QuestionItemControl = (typeof QUESTION_ITEM_CONTROLS)[number];

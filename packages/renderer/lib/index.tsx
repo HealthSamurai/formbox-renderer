@@ -106,6 +106,8 @@ export {
   asAnswerFragment,
   getIssueMessage,
   getValue,
+  prepareAttachmentFromDataUrl,
+  prepareDataUrlFromAttachment,
   prepareDataUrlFromSignature,
   prepareSignatureFromDataUrl,
 } from "./utilities.ts";

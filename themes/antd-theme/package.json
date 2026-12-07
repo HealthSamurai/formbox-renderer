@@ -53,7 +53,6 @@
   "dependencies": {
     "@ant-design/icons": "^6.1.0",
     "@formbox/theme": "workspace:*",
-    "antd": "^6.2.0",
-    "perfect-freehand": "^1.2.3"
+    "antd": "^6.2.0"
   }
 }

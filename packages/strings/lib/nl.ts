@@ -97,6 +97,13 @@ const strings: Strings = {
     signed: "Ondertekend",
     clearAction: "Handtekening wissen",
   },
+  drawingPad: {
+    pen: "Pen",
+    eraser: "Gum",
+    color: "Kleur",
+    lineWidth: "Lijndikte",
+    clearAction: "Tekening wissen",
+  },
   spinner: {
     decrease: "Waarde verlagen",
     increase: "Waarde verhogen",

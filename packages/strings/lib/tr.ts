@@ -96,6 +96,13 @@ const strings: Strings = {
     signed: "İmzalı",
     clearAction: "İmzayı temizle",
   },
+  drawingPad: {
+    pen: "Kalem",
+    eraser: "Silgi",
+    color: "Renk",
+    lineWidth: "Çizgi kalınlığı",
+    clearAction: "Çizimi temizle",
+  },
   spinner: {
     decrease: "Değeri azalt",
     increase: "Değeri artır",

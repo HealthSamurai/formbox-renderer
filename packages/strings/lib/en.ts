@@ -97,6 +97,13 @@ const strings: Strings = {
     signed: "Signed",
     clearAction: "Clear signature",
   },
+  drawingPad: {
+    pen: "Pen",
+    eraser: "Eraser",
+    color: "Color",
+    lineWidth: "Line width",
+    clearAction: "Clear drawing",
+  },
   spinner: {
     decrease: "Decrease value",
     increase: "Increase value",

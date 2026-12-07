@@ -97,6 +97,13 @@ export type Strings = {
     readonly signed: string;
     readonly clearAction: string;
   };
+  readonly drawingPad: {
+    readonly pen: string;
+    readonly eraser: string;
+    readonly color: string;
+    readonly lineWidth: string;
+    readonly clearAction: string;
+  };
   readonly spinner: {
     readonly decrease: string;
     readonly increase: string;
