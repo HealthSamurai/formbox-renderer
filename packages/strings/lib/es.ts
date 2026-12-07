@@ -96,6 +96,9 @@ const strings: Strings = {
     sign: "Firmar",
     signed: "Firmado",
     clearAction: "Borrar firma",
+    placeholder: "Firme aquí",
+    expandAction: "Ampliar el área de firma",
+    collapseAction: "Reducir el área de firma",
   },
   drawingPad: {
     pen: "Lápiz",
@@ -103,6 +106,8 @@ const strings: Strings = {
     color: "Color",
     lineWidth: "Grosor de línea",
     clearAction: "Borrar dibujo",
+    editAction: "Editar dibujo",
+    doneAction: "Listo",
   },
   spinner: {
     decrease: "Disminuir valor",

@@ -95,6 +95,9 @@ const strings: Strings = {
     sign: "İmzala",
     signed: "İmzalı",
     clearAction: "İmzayı temizle",
+    placeholder: "Buraya imzalayın",
+    expandAction: "İmza alanını genişlet",
+    collapseAction: "İmza alanını daralt",
   },
   drawingPad: {
     pen: "Kalem",
@@ -102,6 +105,8 @@ const strings: Strings = {
     color: "Renk",
     lineWidth: "Çizgi kalınlığı",
     clearAction: "Çizimi temizle",
+    editAction: "Çizimi düzenle",
+    doneAction: "Bitti",
   },
   spinner: {
     decrease: "Değeri azalt",

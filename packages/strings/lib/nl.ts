@@ -96,6 +96,9 @@ const strings: Strings = {
     sign: "Ondertekenen",
     signed: "Ondertekend",
     clearAction: "Handtekening wissen",
+    placeholder: "Hier ondertekenen",
+    expandAction: "Handtekeningveld vergroten",
+    collapseAction: "Handtekeningveld verkleinen",
   },
   drawingPad: {
     pen: "Pen",
@@ -103,6 +106,8 @@ const strings: Strings = {
     color: "Kleur",
     lineWidth: "Lijndikte",
     clearAction: "Tekening wissen",
+    editAction: "Tekening bewerken",
+    doneAction: "Klaar",
   },
   spinner: {
     decrease: "Waarde verlagen",

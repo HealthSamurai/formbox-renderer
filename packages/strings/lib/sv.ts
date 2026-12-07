@@ -96,6 +96,9 @@ const strings: Strings = {
     sign: "Signera",
     signed: "Signerad",
     clearAction: "Rensa signatur",
+    placeholder: "Signera här",
+    expandAction: "Förstora signaturfältet",
+    collapseAction: "Förminska signaturfältet",
   },
   drawingPad: {
     pen: "Penna",
@@ -103,6 +106,8 @@ const strings: Strings = {
     color: "Färg",
     lineWidth: "Linjebredd",
     clearAction: "Rensa teckning",
+    editAction: "Redigera teckning",
+    doneAction: "Klar",
   },
   spinner: {
     decrease: "Minska värde",

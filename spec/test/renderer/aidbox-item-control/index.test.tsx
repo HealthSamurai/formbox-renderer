@@ -138,13 +138,15 @@ describe("attachment data URL conversion", () => {
 });
 
 describe("drawing-pad control", () => {
-  it("renders a drawing canvas with its toolbar instead of a file input", () => {
+  it("opens a drawing canvas with its tools instead of a file input", async () => {
     const { container } = render(
       <Form store={makeForm(attachmentItem("drawing-pad"))} />,
     );
-
-    expect(container.querySelector("canvas")).toBeInstanceOf(HTMLCanvasElement);
     expect(container.querySelector('input[type="file"]')).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "Edit drawing" }));
+
+    expect(document.querySelector("canvas")).toBeInstanceOf(HTMLCanvasElement);
     expect(screen.getByRole("button", { name: "Pen" })).toBeInstanceOf(
       HTMLButtonElement,
     );
@@ -153,7 +155,7 @@ describe("drawing-pad control", () => {
     );
   });
 
-  it("draws over the background image extension", () => {
+  it("draws over the background image extension", async () => {
     const item = attachmentItem("drawing-pad", {
       extension: [
         itemControl(AIDBOX_ITEM_CONTROL_SYSTEM, "drawing-pad"),
@@ -163,9 +165,10 @@ describe("drawing-pad control", () => {
         },
       ],
     });
-    const { container } = render(<Form store={makeForm(item)} />);
+    render(<Form store={makeForm(item)} />);
+    await userEvent.click(screen.getByRole("button", { name: "Edit drawing" }));
 
-    const canvas = container.querySelector("canvas");
+    const canvas = document.querySelector("canvas");
     expect(canvas?.style.backgroundImage).toContain(
       `data:image/png;base64,${BACKGROUND_DATA}`,
     );
@@ -184,31 +187,35 @@ describe("drawing-pad control", () => {
     expect(node.answers[0]?.value).toBeUndefined();
   });
 
-  it("hides the toolbar when the question is read-only", () => {
+  it("does not offer editing when the question is read-only", () => {
     render(
       <Form
         store={makeForm(attachmentItem("drawing-pad", { readOnly: true }))}
       />,
     );
-    expect(screen.queryByRole("toolbar")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Edit drawing" })).toBeNull();
   });
 });
 
 describe("signature control", () => {
   it("renders the signature input for an attachment question", () => {
-    render(<Form store={makeForm(attachmentItem("signature"))} />);
-    expect(screen.getByRole("button", { name: "Sign" })).toBeInstanceOf(
-      HTMLButtonElement,
+    const { container } = render(
+      <Form store={makeForm(attachmentItem("signature"))} />,
     );
+    expect(container.querySelector('input[type="file"]')).toBeNull();
+    expect(document.querySelector("canvas")).toBeInstanceOf(HTMLCanvasElement);
+    expect(
+      screen.getByRole("button", { name: "Expand signature pad" }),
+    ).toBeInstanceOf(HTMLButtonElement);
   });
 
-  it("shows an existing attachment as signed and keeps it in the response", () => {
+  it("offers to clear an existing attachment and keeps it in the response", () => {
     const form = makeForm(attachmentItem("signature"), responseWithImage());
     render(<Form store={form} />);
 
-    expect(screen.getByRole("button", { name: "Signed" })).toBeInstanceOf(
-      HTMLButtonElement,
-    );
+    expect(
+      screen.getByRole("button", { name: "Clear signature" }),
+    ).toBeInstanceOf(HTMLButtonElement);
     expect(form.response.item?.[0]?.answer?.[0]?.valueAttachment).toEqual({
       contentType: "image/png",
       data: IMAGE_DATA,

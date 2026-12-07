@@ -96,6 +96,9 @@ const strings: Strings = {
     sign: "Подписать",
     signed: "Подписано",
     clearAction: "Очистить подпись",
+    placeholder: "Подпишите здесь",
+    expandAction: "Развернуть поле подписи",
+    collapseAction: "Свернуть поле подписи",
   },
   drawingPad: {
     pen: "Перо",
@@ -103,6 +106,8 @@ const strings: Strings = {
     color: "Цвет",
     lineWidth: "Толщина линии",
     clearAction: "Очистить рисунок",
+    editAction: "Редактировать рисунок",
+    doneAction: "Готово",
   },
   spinner: {
     decrease: "Уменьшить значение",
