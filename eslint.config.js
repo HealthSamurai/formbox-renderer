@@ -10,13 +10,7 @@ const tsconfigRootDirection = new URL("./", import.meta.url).pathname;
 
 export default tseslint.config(
   {
-    ignores: [
-      "**/dist/**",
-      "**/storybook-static/**",
-      "demo.ts",
-      "packages/htmx/demo.ts",
-      "packages/htmx/demo/**",
-    ],
+    ignores: ["**/dist/**", "**/storybook-static/**", "demo.ts"],
   },
   unicorn.configs["flat/recommended"],
   {
