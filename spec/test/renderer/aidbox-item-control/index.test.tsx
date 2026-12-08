@@ -18,6 +18,8 @@ import {
   prepareDataUrlFromAttachment,
 } from "@formbox/renderer/utilities.ts";
 import en from "@formbox/strings/en";
+// Mocked in test/setup.ts: returns the shared hs theme object.
+import { useTheme as getTheme } from "@formbox/renderer/ui/theme.tsx";
 
 type Questionnaire = QuestionnaireOf<"r5">;
 type QuestionnaireItem = NonNullable<Questionnaire["item"]>[number];
@@ -185,6 +187,23 @@ describe("drawing-pad control", () => {
     const node = form.scope.lookupNode("drawing");
     assertQuestionNode(node);
     expect(node.answers[0]?.value).toBeUndefined();
+  });
+
+  it("falls back to a file input when the theme has no drawing pad", () => {
+    const theme = getTheme() as { DrawingPadInput?: unknown };
+    const drawingPadInput = theme.DrawingPadInput;
+    delete theme.DrawingPadInput;
+    try {
+      const { container } = render(
+        <Form store={makeForm(attachmentItem("drawing-pad"))} />,
+      );
+      expect(container.querySelector('input[type="file"]')).toBeInstanceOf(
+        HTMLInputElement,
+      );
+      expect(screen.queryByRole("button", { name: "Edit drawing" })).toBeNull();
+    } finally {
+      theme.DrawingPadInput = drawingPadInput;
+    }
   });
 
   it("does not offer editing when the question is read-only", () => {

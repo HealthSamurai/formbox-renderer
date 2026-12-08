@@ -122,7 +122,11 @@ export type Theme = {
   InputGroup: InputGroupComponent;
   FileInput: FileInputComponent;
   SignatureInput: SignatureInputComponent;
-  DrawingPadInput: DrawingPadInputComponent;
+  /**
+   * Optional: renders the Aidbox `drawing-pad` attachment control. Themes
+   * without it fall back to the regular file input.
+   */
+  DrawingPadInput?: DrawingPadInputComponent | undefined;
   DisplayRenderer: DisplayRendererComponent;
   TabContainer: TabContainerComponent;
   Link: LinkComponent;

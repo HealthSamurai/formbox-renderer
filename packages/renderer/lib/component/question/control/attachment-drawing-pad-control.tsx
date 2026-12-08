@@ -5,6 +5,7 @@ import {
   getBackgroundImage,
   prepareAttachmentFromDataUrl,
   prepareDataUrlFromAttachment,
+  assertDefined,
 } from "../../../utilities.ts";
 import { useTheme } from "../../../ui/theme.tsx";
 
@@ -17,6 +18,10 @@ export const AttachmentDrawingPadControl = observer(
     ariaDescribedBy,
   }: ValueControlProperties<"attachment">) {
     const { DrawingPadInput } = useTheme();
+    assertDefined(
+      DrawingPadInput,
+      "The theme does not provide a DrawingPadInput component.",
+    );
 
     const onChange = useCallback(
       (next?: string) => {
