@@ -99,6 +99,8 @@ export type Strings = {
     readonly placeholder: string;
     readonly expandAction: string;
     readonly collapseAction: string;
+    /** Shown under a signature; `{date}` is the formatted signing time. */
+    readonly signedAt: string;
   };
   readonly drawingPad: {
     readonly pen: string;

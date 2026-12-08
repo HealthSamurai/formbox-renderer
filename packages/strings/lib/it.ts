@@ -100,6 +100,7 @@ const strings: Strings = {
     placeholder: "Firma qui",
     expandAction: "Espandi l'area della firma",
     collapseAction: "Riduci l'area della firma",
+    signedAt: "Firmato: {date}",
   },
   drawingPad: {
     pen: "Penna",

@@ -100,6 +100,7 @@ const strings: Strings = {
     placeholder: "Assine aqui",
     expandAction: "Expandir área de assinatura",
     collapseAction: "Recolher área de assinatura",
+    signedAt: "Assinado: {date}",
   },
   drawingPad: {
     pen: "Caneta",

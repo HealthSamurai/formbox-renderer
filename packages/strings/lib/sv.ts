@@ -99,6 +99,7 @@ const strings: Strings = {
     placeholder: "Signera här",
     expandAction: "Förstora signaturfältet",
     collapseAction: "Förminska signaturfältet",
+    signedAt: "Signerad: {date}",
   },
   drawingPad: {
     pen: "Penna",

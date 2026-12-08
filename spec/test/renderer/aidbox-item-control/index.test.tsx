@@ -217,6 +217,17 @@ describe("drawing-pad control", () => {
 });
 
 describe("signature control", () => {
+  it("shows when an attachment signature was made", () => {
+    const response = responseWithImage();
+    const answer = response.item?.[0]?.answer?.[0];
+    if (answer?.valueAttachment) {
+      answer.valueAttachment.creation = "2026-03-14T09:26:00Z";
+    }
+    render(<Form store={makeForm(attachmentItem("signature"), response)} />);
+
+    expect(screen.getByText(/^Signed: March 14, 2026/)).toBeInTheDocument();
+  });
+
   it("renders the signature input for an attachment question", () => {
     const { container } = render(
       <Form store={makeForm(attachmentItem("signature"))} />,

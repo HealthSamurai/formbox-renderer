@@ -99,6 +99,7 @@ const strings: Strings = {
     placeholder: "Подпишите здесь",
     expandAction: "Развернуть поле подписи",
     collapseAction: "Свернуть поле подписи",
+    signedAt: "Подписано: {date}",
   },
   drawingPad: {
     pen: "Перо",

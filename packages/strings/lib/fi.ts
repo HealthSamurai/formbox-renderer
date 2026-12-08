@@ -100,6 +100,7 @@ const strings: Strings = {
     placeholder: "Allekirjoita tähän",
     expandAction: "Suurenna allekirjoituskenttä",
     collapseAction: "Pienennä allekirjoituskenttä",
+    signedAt: "Allekirjoitettu: {date}",
   },
   drawingPad: {
     pen: "Kynä",

@@ -8,6 +8,8 @@ export type SignatureInputProperties = {
   ariaLabelledBy?: string | undefined;
   ariaDescribedBy?: string | undefined;
   disabled?: boolean | undefined;
+  /** When the signature was made, already formatted for display. */
+  signedAt?: string | undefined;
   onChange?: ((value?: string) => void) | undefined;
 };
 

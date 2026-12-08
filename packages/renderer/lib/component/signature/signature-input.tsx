@@ -2,6 +2,7 @@ import { useCallback, useMemo } from "react";
 import type { Signature } from "@formbox/fhir";
 import type { NodePath } from "@formbox/theme";
 import {
+  formatDateTimeForDisplay,
   prepareDataUrlFromSignature,
   prepareSignatureFromDataUrl,
 } from "../../utilities.ts";
@@ -44,6 +45,7 @@ export function SignatureInput({
       ariaLabelledBy={ariaLabelledBy}
       ariaDescribedBy={ariaDescribedBy}
       disabled={disabled}
+      signedAt={formatDateTimeForDisplay(value?.when)}
       onChange={handleChange}
     />
   );

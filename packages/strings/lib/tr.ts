@@ -98,6 +98,7 @@ const strings: Strings = {
     placeholder: "Buraya imzalayın",
     expandAction: "İmza alanını genişlet",
     collapseAction: "İmza alanını daralt",
+    signedAt: "İmzalandı: {date}",
   },
   drawingPad: {
     pen: "Kalem",

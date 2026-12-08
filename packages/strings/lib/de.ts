@@ -99,6 +99,7 @@ const strings: Strings = {
     placeholder: "Hier unterschreiben",
     expandAction: "Unterschriftenfeld vergrößern",
     collapseAction: "Unterschriftenfeld verkleinern",
+    signedAt: "Unterschrieben: {date}",
   },
   drawingPad: {
     pen: "Stift",

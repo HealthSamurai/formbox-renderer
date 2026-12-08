@@ -23,6 +23,7 @@ export function SignatureInput({
   disabled,
   ariaLabelledBy,
   ariaDescribedBy,
+  signedAt,
   onChange,
 }: SignatureInputProperties) {
   const strings = useStrings();
@@ -83,8 +84,13 @@ export function SignatureInput({
   );
 
   return (
-    <div className={cn("inline-block max-w-full", disabled && "opacity-60")}>
-      {pad(false)}
+    <div className="inline-flex max-w-full flex-col gap-1">
+      <div className={cn(disabled && "opacity-60")}>{pad(false)}</div>
+      {value !== undefined && signedAt !== undefined ? (
+        <span className="text-sm text-fg-secondary">
+          {strings.signature.signedAt.replace("{date}", signedAt)}
+        </span>
+      ) : undefined}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent
           showCloseButton={false}

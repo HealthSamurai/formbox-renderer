@@ -99,6 +99,7 @@ const strings: Strings = {
     placeholder: "Hier ondertekenen",
     expandAction: "Handtekeningveld vergroten",
     collapseAction: "Handtekeningveld verkleinen",
+    signedAt: "Ondertekend: {date}",
   },
   drawingPad: {
     pen: "Pen",

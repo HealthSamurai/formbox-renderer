@@ -2,6 +2,7 @@ import { observer } from "mobx-react-lite";
 import { useCallback } from "react";
 import type { ValueControlProperties } from "../../../types.ts";
 import {
+  formatDateTimeForDisplay,
   prepareAttachmentFromDataUrl,
   prepareDataUrlFromAttachment,
 } from "../../../utilities.ts";
@@ -32,6 +33,7 @@ export const AttachmentSignatureControl = observer(
         path={path}
         value={prepareDataUrlFromAttachment(answer.value)}
         disabled={answer.question.readOnly}
+        signedAt={formatDateTimeForDisplay(answer.value?.creation)}
         ariaLabelledBy={ariaLabelledBy}
         ariaDescribedBy={ariaDescribedBy}
         onChange={onChange}

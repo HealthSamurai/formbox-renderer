@@ -773,7 +773,11 @@ export function prepareSignatureFromDataUrl(
 ): Signature | undefined {
   const parsed = parseBase64DataUrl(dataUrl);
   return parsed
-    ? { sigFormat: parsed.contentType, data: parsed.data }
+    ? {
+        when: new Date().toISOString(),
+        sigFormat: parsed.contentType,
+        data: parsed.data,
+      }
     : undefined;
 }
 
