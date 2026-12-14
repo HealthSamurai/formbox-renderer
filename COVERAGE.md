@@ -327,6 +327,10 @@ Defines how the questionnaire response resource is used to reflect form data wit
 
 - [ ] `QuestionnaireResponse.questionnaire.extension:questionnaireDisplay` → [doc](https://build.fhir.org/ig/HL7/sdc/en/StructureDefinition-sdc-questionnaireresponse-definitions.html#key_QuestionnaireResponse.questionnaire.extension:questionnaireDisplay) — [test](spec/test/resource-profiles/sdc-questionnaireresponse/questionnaire-response/questionnaire/extension/questionnaireDisplay)
 
+## Theme behaviour
+
+- [x] NHS question-page workflow: current-page validation, Back, editable review, conditional pages, error-summary focus/title, short choices and other-theme isolation — [test](spec/test/renderer/nhs-theme/index.test.tsx). This covers the listed behaviours, not complete NHS accessibility conformance.
+
 ## Out of Scope (Renderer)
 
 - Behavior: Capability Statements are out of scope for the renderer (system-level conformance).

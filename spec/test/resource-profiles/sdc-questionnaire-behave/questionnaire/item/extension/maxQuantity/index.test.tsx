@@ -75,9 +75,7 @@ describe("maxQuantity", () => {
     }
     expect(form.validateAll()).toBe(false);
     expect(
-      answer.issues.some((issue) =>
-        issue.diagnostics?.match(/greater than or equal to/i),
-      ),
+      answer.issues.some((issue) => issue.diagnostics?.match(/or more/i)),
     ).toBe(true);
 
     {
@@ -86,9 +84,7 @@ describe("maxQuantity", () => {
       answer.setValueByUser(mgQuantity(30));
     }
     expect(
-      answer.issues.some((issue) =>
-        issue.diagnostics?.match(/less than or equal to/i),
-      ),
+      answer.issues.some((issue) => issue.diagnostics?.match(/or less/i)),
     ).toBe(true);
 
     const incompatibleUnitAnswer = question.answers[0];
@@ -100,14 +96,10 @@ describe("maxQuantity", () => {
       code: "g",
     });
     expect(
-      answer.issues.some((issue) =>
-        issue.diagnostics?.match(/greater than or equal to/i),
-      ),
+      answer.issues.some((issue) => issue.diagnostics?.match(/or more/i)),
     ).toBe(false);
     expect(
-      answer.issues.some((issue) =>
-        issue.diagnostics?.match(/less than or equal to/i),
-      ),
+      answer.issues.some((issue) => issue.diagnostics?.match(/or less/i)),
     ).toBe(true);
 
     const customUnitAnswer = question.answers[0];
@@ -119,14 +111,10 @@ describe("maxQuantity", () => {
       code: "mgplus",
     });
     expect(
-      answer.issues.some((issue) =>
-        issue.diagnostics?.match(/greater than or equal to/i),
-      ),
+      answer.issues.some((issue) => issue.diagnostics?.match(/or more/i)),
     ).toBe(true);
     expect(
-      answer.issues.some((issue) =>
-        issue.diagnostics?.match(/less than or equal to/i),
-      ),
+      answer.issues.some((issue) => issue.diagnostics?.match(/or less/i)),
     ).toBe(true);
 
     {
@@ -207,7 +195,7 @@ describe("maxQuantity", () => {
       code: "mg",
     });
     expect(form.validateAll()).toBe(false);
-    expect(answer.issues.at(0)?.diagnostics).toMatch(/less than or equal/i);
+    expect(answer.issues.at(0)?.diagnostics).toMatch(/or less/i);
 
     answer.setValueByUser({
       value: 500,

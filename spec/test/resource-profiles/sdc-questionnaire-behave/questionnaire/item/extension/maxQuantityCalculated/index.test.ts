@@ -83,9 +83,7 @@ describe("maxQuantityCalculated", () => {
     });
     expect(form.validateAll()).toBe(false);
     expect(
-      doseAnswer.issues.some((issue) =>
-        issue.diagnostics?.includes("less than or equal to"),
-      ),
+      doseAnswer.issues.some((issue) => issue.diagnostics?.includes("or less")),
     ).toBe(true);
 
     doseAnswer.setValueByUser({

@@ -14,8 +14,9 @@ export function AnswerScaffold({
     <Column>
       <MainRow>
         <ControlColumn>
-          {control}
+          {/* NHS puts the error message between the label and the input. */}
           {errors}
+          {control}
         </ControlColumn>
         {onRemove && (
           <Remove>

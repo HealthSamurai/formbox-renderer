@@ -20,10 +20,18 @@ export type Strings = {
   readonly form: {
     readonly submit: string;
     readonly cancel: string;
+    readonly back?: string;
+    readonly continue?: string;
+    readonly change?: string;
+    readonly review?: string;
+    readonly submitAnswers?: string;
+    readonly questionProgress?: PlaceholderString<"current" | "total">;
+    readonly questionNumber?: PlaceholderString<"number">;
   };
   readonly errors: {
     readonly unknownMessage: string;
     readonly issuesTitle: string;
+    readonly summaryTitle?: string;
     readonly issueMessage: PlaceholderString<"message">;
   };
   readonly file: {
@@ -128,6 +136,8 @@ export type Strings = {
     };
     readonly question: {
       readonly minOccursSingle: string;
+      /** Plain required-answer message for themes that replace the generic minimum-answer text. */
+      readonly answerRequired?: string;
       readonly minOccursMultiple: PlaceholderString<"minOccurs">;
       readonly maxOccurs: PlaceholderString<"maxOccurs">;
     };

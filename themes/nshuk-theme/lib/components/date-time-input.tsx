@@ -3,6 +3,7 @@ import type { ChangeEvent, RefObject } from "react";
 import { useEffect, useRef } from "react";
 
 import { hasErrorId } from "../utils/aria.ts";
+import { toIsoDate } from "../utils/date-parts.ts";
 
 type DateTimeParts = {
   day: string;
@@ -82,9 +83,16 @@ export function DateTimeInput({
   const dayReference = useRef<HTMLInputElement | null>(null);
   const monthReference = useRef<HTMLInputElement | null>(null);
   const yearReference = useRef<HTMLInputElement | null>(null);
+  // Value this component last emitted; the fields already show it, so do not overwrite them.
+  const committedReference = useRef<string | undefined>(undefined);
+  const commit = (next: string) => {
+    committedReference.current = next;
+    onChange(next);
+  };
   const timeReference = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
+    if (value === committedReference.current) return;
     const next = parseDateTimeParts(value);
 
     const applyValue = (
@@ -120,24 +128,18 @@ export function DateTimeInput({
     ? "nhsuk-input nhsuk-input--error"
     : "nhsuk-input";
 
+  // An incomplete or impossible date or time clears the answer, so a required check catches it.
   const commitIfComplete = (next: DateTimeParts) => {
     const isDateEmpty =
       next.day === "" && next.month === "" && next.year === "";
-    const isTimeEmpty = next.time === "";
-
-    if (isDateEmpty && isTimeEmpty) {
-      onChange("");
+    if (isDateEmpty && next.time === "") {
+      commit("");
       return;
     }
-
-    if (
-      next.day.length === 2 &&
-      next.month.length === 2 &&
-      next.year.length === 4 &&
-      isCompleteTimeValue(next.time)
-    ) {
-      onChange(`${next.year}-${next.month}-${next.day}T${next.time}`);
-    }
+    const date = toIsoDate(next.day, next.month, next.year);
+    commit(
+      date && isCompleteTimeValue(next.time) ? `${date}T${next.time}` : "",
+    );
   };
 
   const handleDayChange = (event: ChangeEvent<HTMLInputElement>) => {

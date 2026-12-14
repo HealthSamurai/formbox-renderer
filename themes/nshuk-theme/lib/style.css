@@ -30,3 +30,16 @@
 .nhsuk-table__cell > .nhsuk-form-group {
   margin-bottom: 0;
 }
+
+/* Page headings receive focus programmatically on each step; they are not interactive. */
+.nhsuk-frontend-supported h1[tabindex="-1"]:focus,
+.nhsuk-frontend-supported span[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* nhsuk-frontend 10.2 leaves form controls to the user-agent background; keep them white on grey pages. */
+.nhsuk-frontend-supported .nhsuk-input,
+.nhsuk-frontend-supported .nhsuk-textarea,
+.nhsuk-frontend-supported .nhsuk-select {
+  background-color: var(--nhsuk-input-background-colour);
+}

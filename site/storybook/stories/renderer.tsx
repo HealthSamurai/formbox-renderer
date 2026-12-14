@@ -7,6 +7,7 @@ import es from "@formbox/strings/es";
 import fr from "@formbox/strings/fr";
 import de from "@formbox/strings/de";
 import { Form } from "@formbox/renderer/component/form/form.tsx";
+import { useTheme } from "@formbox/renderer/ui/theme.tsx";
 import { Node } from "@formbox/renderer/component/node/node.tsx";
 import { StringsContext, type Strings } from "@formbox/theme";
 import {
@@ -61,6 +62,7 @@ export function Renderer<V extends FhirVersion = "r5">({
   storyId,
   mode,
 }: RendererProperties<V>) {
+  const theme = useTheme();
   const [language, setLanguage] = useState<string | undefined>(
     questionnaire.language,
   );
@@ -76,8 +78,21 @@ export function Renderer<V extends FhirVersion = "r5">({
         "form",
         questionnaire,
         defaultQuestionnaireResponse,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        theme.customExtensions,
+        mode === "form" ? theme.entryMode : undefined,
       ),
-    [defaultQuestionnaireResponse, fhirVersion, questionnaire],
+    [
+      defaultQuestionnaireResponse,
+      fhirVersion,
+      questionnaire,
+      theme.customExtensions,
+      theme.entryMode,
+      mode,
+    ],
   );
 
   useEffect(() => () => store.dispose(), [store]);

@@ -868,6 +868,23 @@ export interface IForm extends IssueSource {
   readonly footerNodes: Array<IGroupNode>;
   readonly contentNodes: Array<IPresentableNode>;
   readonly pagination: FormPagination | undefined;
+  readonly pageWorkflow:
+    | {
+        current: number;
+        total: number;
+        page: IPresentableNode | undefined;
+        pages: readonly IPresentableNode[];
+        onBack: (() => void) | undefined;
+        validateCurrentPage: () => boolean;
+        onContinue: () => void;
+        /** Undefined in sequential mode, where earlier answers cannot be changed. */
+        goToPage: ((index: number) => void) | undefined;
+      }
+    | undefined;
+  readonly validationAttempt: number;
+  isValidationRequested(node: IPresentableNode): boolean;
+  /** True for an item nested under an answer that a one-question-per-page entry mode shows on its own page. */
+  isSeparatePage(node: IPresentableNode): boolean;
   readonly expressionResponse: QuestionnaireResponse;
   readonly coordinator: IEvaluationCoordinator;
   readonly expressionRegistry: IExpressionRegistry;

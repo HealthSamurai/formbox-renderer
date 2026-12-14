@@ -61,14 +61,14 @@ describe("minValue", () => {
     expect(form.validateAll()).toBe(false);
     const minIssues = answer.issues ?? [];
     expect(minIssues).toHaveLength(1);
-    expect(minIssues[0]?.diagnostics).toMatch(/greater than or equal to/i);
+    expect(minIssues[0]?.diagnostics).toMatch(/or more/i);
 
     const ageAnswerMax = question.answers[0];
     assertDefined(ageAnswerMax);
     ageAnswerMax.setValueByUser(130);
     const maxIssues = answer.issues ?? [];
     expect(maxIssues).toHaveLength(1);
-    expect(maxIssues[0]?.diagnostics).toMatch(/less than or equal to/i);
+    expect(maxIssues[0]?.diagnostics).toMatch(/or less/i);
 
     const ageAnswerOk = question.answers[0];
     assertDefined(ageAnswerOk);
@@ -110,14 +110,12 @@ describe("minValue", () => {
     assertDefined(lowAnswer);
     lowAnswer.setValueByUser({ value: 5, unit: "kg" });
     expect(form.validateAll()).toBe(false);
-    expect(answer.issues.at(0)?.diagnostics).toMatch(
-      /greater than or equal to/i,
-    );
+    expect(answer.issues.at(0)?.diagnostics).toMatch(/or more/i);
 
     const highAnswer = question.answers[0];
     assertDefined(highAnswer);
     highAnswer.setValueByUser({ value: 250, unit: "kg" });
-    expect(answer.issues.at(0)?.diagnostics).toMatch(/less than or equal to/i);
+    expect(answer.issues.at(0)?.diagnostics).toMatch(/or less/i);
 
     const okAnswer = question.answers[0];
     assertDefined(okAnswer);

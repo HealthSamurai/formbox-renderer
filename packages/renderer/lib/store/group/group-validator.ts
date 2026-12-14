@@ -21,7 +21,7 @@ export class GroupValidator implements INodeValidator {
       return [];
     }
 
-    if (!this.group.form.isSubmitAttempted) {
+    if (!this.group.form.isValidationRequested(this.group)) {
       return [];
     }
 

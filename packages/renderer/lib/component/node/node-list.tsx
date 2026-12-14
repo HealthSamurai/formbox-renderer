@@ -9,7 +9,13 @@ export const NodeList = observer(function NodeList({
   nodes: IPresentableNode[];
 }) {
   const { Stack: ThemedStack } = useTheme();
-  const visibleNodes = nodes.filter((node) => !node.hidden);
+  // Nested items with a page of their own render only as that page.
+  const visibleNodes = nodes.filter(
+    (node) =>
+      !node.hidden &&
+      (!node.form.isSeparatePage(node) ||
+        node.form.pageWorkflow?.page === node),
+  );
 
   return visibleNodes.length > 0 ? (
     <ThemedStack>

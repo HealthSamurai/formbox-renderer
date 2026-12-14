@@ -5,6 +5,7 @@ import { NodeList } from "../node/node-list.tsx";
 import { useTheme } from "../../ui/theme.tsx";
 import { SignatureInput } from "../signature/signature-input.tsx";
 import { buildId, getIssueErrorId } from "../../utilities.ts";
+import { useFormPresentation } from "./form-presentation.tsx";
 
 const displayNames =
   typeof Intl === "object" && "DisplayNames" in Intl
@@ -26,6 +27,7 @@ export const Form = observer(function Form({
 }) {
   const { Form: ThemedForm, LanguageSelector: ThemedLanguageSelector } =
     useTheme();
+  const presentation = useFormPresentation(store);
 
   const languageSelector =
     store.availableLanguages.length > 1 &&
@@ -68,6 +70,9 @@ export const Form = observer(function Form({
       onSubmit={onSubmit}
       onCancel={() => store.reset()}
       pagination={store.pagination}
+      workflow={presentation.workflow}
+      errorSummary={presentation.errorSummary}
+      validationAttempt={store.validationAttempt}
     >
       <NodeList nodes={store.contentNodes} />
     </ThemedForm>

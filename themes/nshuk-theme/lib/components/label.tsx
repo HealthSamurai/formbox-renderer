@@ -1,6 +1,8 @@
 import { styled } from "@linaria/react";
 import { useStrings, type LabelProperties } from "@formbox/theme";
-import type { ReactNode } from "react";
+import { useContext, useLayoutEffect, type ReactNode } from "react";
+import { WorkflowHeadingContext } from "./workflow-heading-context.ts";
+import { FieldsetContext } from "./fieldset-context.ts";
 import { useMediaQuery } from "../use-media-query.ts";
 import { Media } from "./media.tsx";
 import { Link } from "./link.tsx";
@@ -15,13 +17,22 @@ export function Label({
   children,
   id,
   htmlFor,
-  required,
   help,
   legal,
   flyover,
   as = "label",
 }: LabelProperties) {
   const strings = useStrings();
+  const { headingId, caption } = useContext(WorkflowHeadingContext);
+  const isPageHeading = id !== undefined && id === headingId;
+  const fieldset = useContext(FieldsetContext);
+  const isLegend = fieldset?.isFieldset === true && as === "label";
+  // A legend or a single checkbox label stays in place; the scaffold shows the caption above it.
+  const isInlineHeading = isPageHeading && (isLegend || as === "text");
+  const registerPageHeading = isInlineHeading
+    ? fieldset?.registerPageHeading
+    : undefined;
+  useLayoutEffect(() => registerPageHeading?.(), [registerPageHeading]);
   const useShortText = useMediaQuery("(max-width: 40rem)");
   const text = useShortText && shortText != undefined ? shortText : children;
   const mediaNode = media && (
@@ -64,9 +75,67 @@ export function Label({
       )}
       {prefix && <Prefix>{prefix}</Prefix>}
       {text}
-      {required && <span aria-hidden="true"> *</span>}
     </>
   );
+
+  const extras = (
+    <>
+      {supportLinks}
+      {help}
+      {legal}
+      {flyover}
+      {mediaNode}
+    </>
+  );
+
+  if (isLegend) {
+    return (
+      <>
+        {isPageHeading ? (
+          <legend className="nhsuk-fieldset__legend nhsuk-fieldset__legend--xl">
+            <h1 className="nhsuk-fieldset__heading" id={id} tabIndex={-1}>
+              {content}
+            </h1>
+          </legend>
+        ) : (
+          <legend
+            className="nhsuk-fieldset__legend nhsuk-fieldset__legend--m"
+            id={id}
+          >
+            {content}
+          </legend>
+        )}
+        {extras}
+      </>
+    );
+  }
+
+  if (isPageHeading && as === "text") {
+    // Single checkbox (e.g. a declaration): the question is the checkbox label, not an h1.
+    return (
+      <span id={id} tabIndex={-1}>
+        {content}
+      </span>
+    );
+  }
+
+  if (isPageHeading) {
+    return (
+      <>
+        {caption && <div className="nhsuk-hint">{caption}</div>}
+        <h1 className="nhsuk-label-wrapper" id={id} tabIndex={-1}>
+          {as === "label" ? (
+            <label className="nhsuk-label nhsuk-label--xl" htmlFor={htmlFor}>
+              {content}
+            </label>
+          ) : (
+            <span className="nhsuk-label nhsuk-label--xl">{content}</span>
+          )}
+        </h1>
+        {extras}
+      </>
+    );
+  }
 
   if (as === "legend") {
     return (

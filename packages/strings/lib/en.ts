@@ -18,10 +18,18 @@ const strings: Strings = {
   form: {
     submit: "Submit",
     cancel: "Cancel",
+    back: "Back",
+    continue: "Continue",
+    change: "Change",
+    review: "Review your answers",
+    submitAnswers: "Submit answers",
+    questionProgress: "Question {current} of {total}",
+    questionNumber: "Question {number}",
   },
   errors: {
     unknownMessage: "Unknown error",
     issuesTitle: "Issues",
+    summaryTitle: "There is a problem",
     issueMessage: "Error: {message}",
   },
   file: {
@@ -126,7 +134,8 @@ const strings: Strings = {
       maxOccurs: "No more than {maxOccurs} occurrence(s) permitted.",
     },
     question: {
-      minOccursSingle: "At least one  non-empty answer is required.",
+      minOccursSingle: "At least one non-empty answer is required.",
+      answerRequired: "You must answer this question",
       minOccursMultiple: "At least {minOccurs} non-empty answers are required.",
       maxOccurs: "No more than {maxOccurs} answers are permitted.",
     },
@@ -142,11 +151,11 @@ const strings: Strings = {
       blank: "Response must not be blank.",
       valueNotEarlier: "Value must not be earlier than {formatted}.",
       valueNotLater: "Value must not be later than {formatted}.",
-      valueMin: "Value must be greater than or equal to {formatted}.",
-      valueMax: "Value must be less than or equal to {formatted}.",
+      valueMin: "Value must be {formatted} or more.",
+      valueMax: "Value must be {formatted} or less.",
       valueDecimalPlaces: "Value must not exceed {maxPlaces} decimal place(s).",
-      quantityMin: "Quantity must be greater than or equal to {formatted}.",
-      quantityMax: "Quantity must be less than or equal to {formatted}.",
+      quantityMin: "Quantity must be {formatted} or more.",
+      quantityMax: "Quantity must be {formatted} or less.",
       attachmentTypeMissing:
         "Attachment must declare a content type from the allowed list ({allowed}).",
       attachmentTypeNotAllowed:

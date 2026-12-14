@@ -1,10 +1,48 @@
-import type { FormEvent } from "react";
-import { useStrings, type FormProperties } from "@formbox/theme";
+import {
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
+import {
+  useStrings,
+  type FormProperties,
+  type FormWorkflow,
+  type Strings,
+} from "@formbox/theme";
 import { styled } from "@linaria/react";
+import { WorkflowHeadingContext } from "./workflow-heading-context.ts";
+import { toNhsMessage } from "./nhs-messages.ts";
+import { NhsShellContext } from "./shell-context.ts";
 
-export function Form({
+function getQuestionProgress(
+  workflow: FormWorkflow | undefined,
+  strings: Strings,
+): string | undefined {
+  return workflow && workflow.questionNumber !== undefined
+    ? (strings.form.questionProgress ?? "Question {current} of {total}")
+        .replace("{current}", String(workflow.questionNumber))
+        .replace("{total}", String(workflow.questionTotal))
+    : undefined;
+}
+
+export function Form(properties: FormProperties) {
+  const strings = useStrings();
+  const headingId = properties.workflow?.headingId;
+  const caption = getQuestionProgress(properties.workflow, strings);
+  const heading = useMemo(() => ({ headingId, caption }), [headingId, caption]);
+  return (
+    <WorkflowHeadingContext.Provider value={heading}>
+      <FormContent key={properties.id} {...properties} />
+    </WorkflowHeadingContext.Provider>
+  );
+}
+
+function FormContent({
   onSubmit,
-  onCancel,
   children,
   title,
   description,
@@ -14,41 +52,164 @@ export function Form({
   after,
   signature,
   pagination,
+  workflow,
+  errorSummary,
+  validationAttempt,
 }: FormProperties) {
   const strings = useStrings();
+  const shell = useContext(NhsShellContext);
+  const summaryReference = useRef<HTMLDivElement>(null);
+  const reviewHeadingId = useId();
+  const fallbackHeadingId = useId();
+  const summaryHeadingId = useId();
+  const hasErrors = Boolean(errorSummary?.length);
+  const hasWorkflow = Boolean(workflow);
+  const currentPage = workflow?.current;
+  const [step, setStep] = useState<"answering" | "review" | "editing">(
+    "answering",
+  );
+  const isReview = step === "review";
+  const headingId = isReview
+    ? reviewHeadingId
+    : (workflow?.headingId ?? fallbackHeadingId);
+
+  useEffect(() => {
+    if (hasWorkflow && headingId)
+      document.querySelector<HTMLElement>(`#${CSS.escape(headingId)}`)?.focus();
+  }, [hasWorkflow, currentPage, isReview, headingId]);
+
+  useEffect(() => {
+    if (hasErrors && validationAttempt) summaryReference.current?.focus();
+  }, [validationAttempt, hasErrors]);
+
+  useEffect(() => {
+    if (!hasErrors) return;
+    const originalTitle = document.title;
+    const errorTitle = originalTitle.startsWith("Error: ")
+      ? originalTitle
+      : `Error: ${originalTitle}`;
+    document.title = errorTitle;
+    return () => {
+      if (document.title === errorTitle) document.title = originalTitle;
+    };
+  }, [hasErrors]);
+
+  const summary = hasErrors && (
+    <div
+      className="nhsuk-error-summary"
+      ref={summaryReference}
+      tabIndex={-1}
+      role="alert"
+      aria-labelledby={summaryHeadingId}
+    >
+      <h2 className="nhsuk-error-summary__title" id={summaryHeadingId}>
+        {strings.errors.summaryTitle ?? "There is a problem"}
+      </h2>
+      <div className="nhsuk-error-summary__body">
+        <ul className="nhsuk-list nhsuk-error-summary__list">
+          {errorSummary?.map((error) => (
+            <li key={error.key}>
+              {error.targetId || error.onNavigate ? (
+                <a
+                  href={error.targetId ? `#${error.targetId}` : "#"}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    error.onNavigate?.();
+                    if (error.onNavigate) {
+                      setStep("editing");
+                    }
+                    // Let the new page commit and focus its heading before
+                    // moving focus to the linked control on that page.
+                    globalThis.setTimeout(() => {
+                      if (!error.targetId) return;
+                      const target = document.querySelector<HTMLElement>(
+                        `#${CSS.escape(error.targetId)}`,
+                      );
+                      if (!target) return;
+                      const control = target.matches(
+                        "input, select, textarea, button, a[href], [tabindex]",
+                      )
+                        ? target
+                        : target.querySelector<HTMLElement>(
+                            "input:not(:disabled), select:not(:disabled), textarea:not(:disabled), button:not(:disabled), a[href], [tabindex]",
+                          );
+                      (control ?? target).focus();
+                    }, 0);
+                  }}
+                >
+                  {toNhsMessage(error.message, strings)}
+                </a>
+              ) : (
+                toNhsMessage(error.message, strings)
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSubmit?.();
+    if (!workflow || isReview) {
+      onSubmit?.();
+      return;
+    }
+    if (step === "editing" || workflow.current >= workflow.total) {
+      if (!workflow.validateCurrentPage()) return;
+      setStep("review");
+    } else {
+      workflow.onContinue();
+    }
   };
-  const handleCancel = onCancel ?? (() => {});
   const actions = (
     <>
       {signature}
       <ActionButton variant="primary" type="submit" disabled={!onSubmit}>
         {strings.form.submit}
       </ActionButton>
-      <ActionButton
-        variant="secondary"
-        type="button"
-        onClick={handleCancel}
-        disabled={!onCancel}
-      >
-        {strings.form.cancel}
-      </ActionButton>
     </>
   );
-  const header =
-    title || description ? (
+  // With a heading, the question itself shows the caption above its h1 (classic layout).
+  const questionProgress = workflow?.headingId
+    ? undefined
+    : getQuestionProgress(workflow, strings);
+  const needsFallbackHeading = Boolean(
+    workflow && !isReview && !workflow.headingId,
+  );
+  const header = workflow ? (
+    questionProgress || needsFallbackHeading ? (
       <header>
-        {Boolean(title) && (
-          <h1 className="nhsuk-heading-l nhsuk-u-margin-bottom-1">{title}</h1>
+        {questionProgress && (
+          <div className="nhsuk-hint">{questionProgress}</div>
         )}
-        {Boolean(description) && (
-          <span className="nhsuk-caption-l">{description}</span>
+        {needsFallbackHeading && (
+          <h1
+            id={fallbackHeadingId}
+            tabIndex={-1}
+            className="nhsuk-heading-l nhsuk-u-margin-bottom-1"
+          >
+            {title ?? "Questionnaire"}
+          </h1>
         )}
       </header>
-    ) : undefined;
+    ) : undefined
+  ) : title || description ? (
+    <header>
+      {Boolean(title) && (
+        <h1
+          id={fallbackHeadingId}
+          tabIndex={-1}
+          className="nhsuk-heading-l nhsuk-u-margin-bottom-1"
+        >
+          {title}
+        </h1>
+      )}
+      {Boolean(description) && (
+        <span className="nhsuk-caption-l">{description}</span>
+      )}
+    </header>
+  ) : undefined;
   const top =
     header || languageSelector ? (
       <TopRow>
@@ -56,6 +217,138 @@ export function Form({
         {languageSelector && <LanguageSlot>{languageSelector}</LanguageSlot>}
       </TopRow>
     ) : undefined;
+
+  const review =
+    workflow && isReview ? (
+      <>
+        <h1 className="nhsuk-heading-l" id={reviewHeadingId} tabIndex={-1}>
+          {title ?? strings.form.review ?? "Review your answers"}
+        </h1>
+        {Boolean(title) && (
+          <h2 className="nhsuk-heading-s">
+            {strings.form.review ?? "Review your answers"}
+          </h2>
+        )}
+        <dl className="nhsuk-summary-list">
+          {workflow.answerItems.map((item) => (
+            <div className="nhsuk-summary-list__row" key={item.key}>
+              <dt className="nhsuk-summary-list__key">
+                {item.questionNumber !== undefined && (
+                  <span className="nhsuk-caption-m nhsuk-u-margin-bottom-1">
+                    {(
+                      strings.form.questionNumber ?? "Question {number}"
+                    ).replace("{number}", String(item.questionNumber))}
+                  </span>
+                )}
+                {item.label}
+              </dt>
+              <dd className="nhsuk-summary-list__value">{item.value}</dd>
+              {item.onChange && (
+                <dd className="nhsuk-summary-list__actions">
+                  <a
+                    href="#"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      item.onChange?.();
+                      setStep("editing");
+                    }}
+                  >
+                    {strings.form.change ?? "Change"}{" "}
+                    <span className="nhsuk-u-visually-hidden">
+                      {item.label}
+                    </span>
+                  </a>
+                </dd>
+              )}
+            </div>
+          ))}
+        </dl>
+        {signature}
+      </>
+    ) : undefined;
+
+  if (workflow) {
+    const backLink = (isReview || workflow.onBack) && (
+      <a
+        href="#"
+        className={
+          shell ? "nhsuk-back-link nhsuk-u-font-size-22" : "nhsuk-back-link"
+        }
+        onClick={(event) => {
+          event.preventDefault();
+          if (isReview) {
+            workflow.goToPage?.(Math.max(0, workflow.total - 1));
+          } else {
+            workflow.onBack?.();
+          }
+          setStep("answering");
+        }}
+      >
+        {strings.form.back ?? "Back"}
+      </a>
+    );
+    const body = (
+      <>
+        {summary}
+        {top}
+        {errors}
+        {before}
+        {isReview ? review : children}
+        {after}
+      </>
+    );
+    const button = (
+      <ActionButton
+        variant="primary"
+        type="submit"
+        disabled={isReview && !onSubmit}
+      >
+        {isReview
+          ? (strings.form.submitAnswers ?? strings.form.submit)
+          : (strings.form.continue ?? "Continue")}
+      </ActionButton>
+    );
+
+    if (shell) {
+      return (
+        <form onSubmit={handleSubmit} noValidate>
+          {backLink && (
+            <div className="nhsuk-width-container">
+              <div className="nhsuk-u-padding-bottom-4">{backLink}</div>
+            </div>
+          )}
+          {Boolean(shell.serviceBanner) && (
+            <ServiceBanner className="nhsuk-u-padding-top-2 nhsuk-u-padding-bottom-2">
+              <div className="nhsuk-width-container">{shell.serviceBanner}</div>
+            </ServiceBanner>
+          )}
+          <main
+            className="nhsuk-main-wrapper nhsuk-u-padding-bottom-0"
+            id="maincontent"
+          >
+            <div className="nhsuk-width-container">
+              <div className="nhsuk-grid-row">
+                <div className="nhsuk-grid-column-two-thirds">{body}</div>
+              </div>
+              <div className="nhsuk-grid-row nhsuk-u-padding-top-5 nhsuk-u-padding-bottom-5">
+                <div className="nhsuk-grid-column-full">
+                  <ShellButton>{button}</ShellButton>
+                </div>
+              </div>
+            </div>
+          </main>
+        </form>
+      );
+    }
+
+    return (
+      <form onSubmit={handleSubmit} noValidate>
+        {backLink}
+        {body}
+        <div className="nhsuk-button-group">{button}</div>
+      </form>
+    );
+  }
 
   if (pagination) {
     const paginationItems = getPaginationItems(
@@ -82,6 +375,7 @@ export function Form({
     return (
       <form onSubmit={handleSubmit}>
         {top}
+        {summary}
         {Boolean(errors) && <Slot>{errors}</Slot>}
         {Boolean(before) && <Slot>{before}</Slot>}
         {children}
@@ -180,6 +474,7 @@ export function Form({
   return (
     <form onSubmit={handleSubmit}>
       {top}
+      {summary}
       {errors}
       {before}
       {children}
@@ -305,5 +600,20 @@ const Slot = styled.div`
 
   &:empty {
     display: none;
+  }
+`;
+
+const ServiceBanner = styled.div`
+  color: var(--nhsuk-text-colour);
+  background-color: var(--nhsuk-template-background-colour);
+  box-shadow: 0 1px 2px var(--nhsuk-grey-3-colour);
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 400;
+`;
+
+const ShellButton = styled.div`
+  & .nhsuk-button {
+    margin-bottom: 0;
   }
 `;

@@ -16,10 +16,7 @@ export function Checkbox({
       : undefined;
 
   return (
-    <div
-      className="nhsuk-checkboxes nhsuk-checkboxes--small nhsuk-u-width-full"
-      role="group"
-    >
+    <div className="nhsuk-checkboxes nhsuk-u-width-full" role="group">
       <div className="nhsuk-checkboxes__item">
         <input
           className="nhsuk-checkboxes__input"
@@ -44,10 +41,4 @@ export function Checkbox({
 
 const Label = styled.label`
   padding-right: 0;
-
-  & > * {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
 `;

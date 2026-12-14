@@ -51,6 +51,8 @@ export { LanguageSelector } from "./components/language-selector.tsx";
 export { Provider } from "./provider.tsx";
 
 export const theme: Theme = {
+  // NHS journeys are always one question per page with a review, like the classic renderer.
+  entryMode: "prior-edit",
   TextInput,
   TextArea,
   NumberInput,

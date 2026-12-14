@@ -86,7 +86,15 @@ export * from "./strings.ts";
 export * from "./custom-extension.tsx";
 export * from "./path.ts";
 
+/**
+ * Theme navigation: random uses the standard form, sequential and prior-edit
+ * use question pages. Only prior-edit allows returning to earlier pages.
+ */
+export type EntryMode = "sequential" | "prior-edit" | "random";
+
 export type Theme = {
+  /** Navigation used by this theme. Defaults to random. */
+  entryMode?: EntryMode | undefined;
   TextInput: TextInputComponent;
   TextArea: TextAreaComponent;
   NumberInput: NumberInputComponent;

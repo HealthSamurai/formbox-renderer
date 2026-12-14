@@ -81,7 +81,7 @@ describe("minQuantity", () => {
     expect(form.validateAll()).toBe(false);
     expect(
       answer.issues.some((issue) =>
-        issue.diagnostics?.match(/greater than or equal to 10/),
+        issue.diagnostics?.match(/be 10\b.*or more/),
       ),
     ).toBe(true);
   });
@@ -162,7 +162,7 @@ describe("minQuantity", () => {
       code: "mg",
     });
     expect(form.validateAll()).toBe(false);
-    expect(answer.issues.at(0)?.diagnostics).toMatch(/greater than or equal/i);
+    expect(answer.issues.at(0)?.diagnostics).toMatch(/or more/i);
 
     answer.setValueByUser({
       value: 1000,

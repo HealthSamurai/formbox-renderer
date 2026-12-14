@@ -45,7 +45,7 @@ export class AnswerValidator<
       return [];
     }
 
-    if (!this.question.form.isSubmitAttempted) {
+    if (!this.question.form.isValidationRequested(this.question)) {
       return [];
     }
 

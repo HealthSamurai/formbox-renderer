@@ -3,6 +3,8 @@ import type { NodePath } from "./path.ts";
 import type { OptionItem, SelectedOptionItem } from "./option-item.ts";
 
 export type SelectInputProperties = {
+  /** Preserve explicit dropdown/search controls; auto lets a theme use short-choice radios. */
+  presentation?: "auto" | "dropdown" | "search" | undefined;
   options: readonly OptionItem[];
   selectedOption: SelectedOptionItem | undefined;
   searchQuery: string;

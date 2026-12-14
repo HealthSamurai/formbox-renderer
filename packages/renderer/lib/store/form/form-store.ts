@@ -79,6 +79,7 @@ import type {
   FormPagination,
   NodePath,
   Strings,
+  EntryMode,
 } from "@formbox/theme";
 import { R4Adapter } from "../../fhir/r4-adapter.ts";
 import { R5Adapter } from "../../fhir/r5-adapter.ts";
@@ -120,6 +121,11 @@ export class FormStore<V extends FhirVersion = FhirVersion>
 
   @observable
   private pageIndex = 0;
+
+  @observable
+  validationAttempt = 0;
+
+  private readonly validatedPages = observable.set<string>();
 
   readonly coordinator = new EvaluationCoordinator();
   readonly questionRendererRegistry: RendererRegistry<
@@ -169,6 +175,7 @@ export class FormStore<V extends FhirVersion = FhirVersion>
     launchContext?: LaunchContext | undefined,
     mode?: RenderMode | undefined,
     customExtensions?: CustomExtensionDefinitions | undefined,
+    private readonly entryMode: EntryMode = "random",
   ) {
     this.questionRendererRegistry = new RendererRegistry(
       defaultQuestionRenderers,
@@ -355,6 +362,7 @@ export class FormStore<V extends FhirVersion = FhirVersion>
 
   @computed
   get pagination(): FormPagination | undefined {
+    if (this.isPagedEntry) return undefined;
     const pages = this.pages;
     if (!pages?.length) {
       return undefined;
@@ -377,7 +385,107 @@ export class FormStore<V extends FhirVersion = FhirVersion>
   }
 
   @computed
+  private get isPagedEntry(): boolean {
+    return this.entryMode !== "random";
+  }
+
+  @computed
+  get pageWorkflow(): IForm["pageWorkflow"] {
+    if (!this.isPagedEntry) return undefined;
+    const pages = this.pages ?? [];
+    const index = clamp(this.pageIndex, 0, Math.max(0, pages.length - 1));
+    const validateCurrentPage = action(() => {
+      const page = pages[index];
+      if (!page) return true;
+      this.validatedPages.add(page.token);
+      this.validationAttempt += 1;
+      return !this.nodeHasErrors(page, page);
+    });
+    return {
+      current: Math.min(index + 1, pages.length),
+      total: pages.length,
+      page: pages[index],
+      pages,
+      onBack:
+        index > 0 && this.entryMode === "prior-edit"
+          ? action(() => {
+              this.pageIndex = index - 1;
+            })
+          : undefined,
+      validateCurrentPage,
+      onContinue: action(() => {
+        if (validateCurrentPage() && index + 1 < pages.length) {
+          this.pageIndex = index + 1;
+        }
+      }),
+      goToPage:
+        this.entryMode === "prior-edit"
+          ? action((pageIndex: number) => {
+              this.pageIndex = clamp(
+                pageIndex,
+                0,
+                Math.max(0, pages.length - 1),
+              );
+            })
+          : undefined,
+    };
+  }
+
+  isValidationRequested(node: IPresentableNode): boolean {
+    if (this.isSubmitAttempted) return true;
+    let current: IPresentableNode | undefined = node;
+    while (current) {
+      if (this.validatedPages.has(current.token)) return true;
+      // A nested page is validated by its own Continue, not by its parent's.
+      if (this.isSeparatePage(current)) return false;
+      current = current.parentStore;
+    }
+    return false;
+  }
+
+  @computed
+  private get nestedPageTokens(): ReadonlySet<string> {
+    const tokens = new Set<string>();
+    for (const page of this.pages ?? []) {
+      let parent = page.parentStore;
+      while (parent && !isQuestionNode(parent)) parent = parent.parentStore;
+      if (parent) tokens.add(page.token);
+    }
+    return tokens;
+  }
+
+  isSeparatePage(node: IPresentableNode): boolean {
+    return this.nestedPageTokens.has(node.token);
+  }
+
+  @computed
   private get pages(): IPresentableNode[] | undefined {
+    if (this.isPagedEntry) {
+      // One answerable item per page: plain groups dissolve into their children.
+      const flatten = (
+        nodes: ReadonlyArray<IPresentableNode>,
+      ): IPresentableNode[] =>
+        nodes.flatMap((node) => {
+          if (node.hidden) return [];
+          if (!isGroupNode(node)) {
+            // Like the classic renderer, items nested under an answer follow
+            // their question as pages of their own.
+            if (!isQuestionNode(node)) return [node];
+            const answers = node.repeats
+              ? node.answers
+              : node.answers.slice(0, 1);
+            return [
+              node,
+              ...answers.flatMap((answer) => flatten(answer.nodes)),
+            ];
+          }
+          if (node.control === "header" || node.control === "footer") return [];
+          return node.control === undefined || node.control === "page"
+            ? flatten(node.nodes)
+            : [node];
+        });
+      return flatten(this.nodes);
+    }
     const pages = this.nodes.filter(
       (node): node is IGroupNode | IGroupList =>
         isGroupControlNode(node) && node.control === "page" && !node.hidden,
@@ -587,6 +695,7 @@ export class FormStore<V extends FhirVersion = FhirVersion>
 
   @action
   validateAll() {
+    this.validationAttempt += 1;
     this.submitAttempted = true;
     const blockingFormIssues = this.issues.some(
       (issue) => issue.severity === "error" || issue.severity === "fatal",
@@ -626,6 +735,7 @@ export class FormStore<V extends FhirVersion = FhirVersion>
   @action
   reset() {
     this.submitAttempted = false;
+    this.validatedPages.clear();
     this.nodes.forEach((node) => this.clearNodeDirty(node));
   }
 
@@ -641,7 +751,11 @@ export class FormStore<V extends FhirVersion = FhirVersion>
     nodes.forEach((node) => node.dispose());
   }
 
-  private nodeHasErrors(node: IPresentableNode): boolean {
+  private nodeHasErrors(
+    node: IPresentableNode,
+    page?: IPresentableNode,
+  ): boolean {
+    if (page && node !== page && this.isSeparatePage(node)) return false;
     const hasBlockingIssue = node.issues.some(
       (issue) => issue.severity === "error" || issue.severity === "fatal",
     );
@@ -663,7 +777,9 @@ export class FormStore<V extends FhirVersion = FhirVersion>
       }
     }
 
-    return this.getChildNodes(node).some((child) => this.nodeHasErrors(child));
+    return this.getChildNodes(node).some((child) =>
+      this.nodeHasErrors(child, page),
+    );
   }
 
   private nodeHasNonBlockingIssues(node: IPresentableNode): boolean {

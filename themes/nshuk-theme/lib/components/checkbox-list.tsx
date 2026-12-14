@@ -1,6 +1,7 @@
 import { styled } from "@linaria/react";
 import { useStrings, type CheckboxListProperties } from "@formbox/theme";
 import { LoadingSpinner } from "./loading-spinner.tsx";
+import { useFieldsetQuestion } from "./fieldset-context.ts";
 
 export function CheckboxList({
   options,
@@ -17,6 +18,7 @@ export function CheckboxList({
   isLoading,
 }: CheckboxListProperties) {
   const strings = useStrings();
+  const inFieldset = useFieldsetQuestion();
   const selectedByToken = new Map(
     selectedOptions.map((option) => [option.token, option]),
   );
@@ -75,11 +77,11 @@ export function CheckboxList({
   return (
     <div
       id={id}
-      className={`nhsuk-checkboxes nhsuk-checkboxes--small ${
+      className={`nhsuk-checkboxes ${
         orientation === "horizontal" ? "nhsuk-checkboxes--inline" : ""
       }`}
-      role="group"
-      aria-labelledby={ariaLabelledBy}
+      role={inFieldset ? undefined : "group"}
+      aria-labelledby={inFieldset ? undefined : ariaLabelledBy}
       aria-describedby={ariaDescribedBy}
       aria-busy={isLoading || undefined}
     >

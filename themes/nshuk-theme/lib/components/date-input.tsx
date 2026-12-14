@@ -3,6 +3,7 @@ import type { ChangeEvent, RefObject } from "react";
 import { useEffect, useRef } from "react";
 
 import { hasErrorId } from "../utils/aria.ts";
+import { toIsoDate } from "../utils/date-parts.ts";
 
 type DateParts = {
   day: string;
@@ -42,8 +43,15 @@ export function DateInput({
   const dayReference = useRef<HTMLInputElement | null>(null);
   const monthReference = useRef<HTMLInputElement | null>(null);
   const yearReference = useRef<HTMLInputElement | null>(null);
+  // Value this component last emitted; the fields already show it, so do not overwrite them.
+  const committedReference = useRef<string | undefined>(undefined);
+  const commit = (next: string) => {
+    committedReference.current = next;
+    onChange(next);
+  };
 
   useEffect(() => {
+    if (value === committedReference.current) return;
     const next = parseDateParts(value);
 
     const applyValue = (
@@ -73,19 +81,13 @@ export function DateInput({
     ? "nhsuk-input nhsuk-date-input__input nhsuk-input--error"
     : "nhsuk-input nhsuk-date-input__input";
 
+  // An incomplete or impossible date clears the answer, so a required check catches it.
   const commitIfComplete = (next: DateParts) => {
     if (next.day === "" && next.month === "" && next.year === "") {
-      onChange("");
+      commit("");
       return;
     }
-
-    if (
-      next.day.length === 2 &&
-      next.month.length === 2 &&
-      next.year.length === 4
-    ) {
-      onChange(`${next.year}-${next.month}-${next.day}`);
-    }
+    commit(toIsoDate(next.day, next.month, next.year) ?? "");
   };
 
   const handleDayChange = (event: ChangeEvent<HTMLInputElement>) => {

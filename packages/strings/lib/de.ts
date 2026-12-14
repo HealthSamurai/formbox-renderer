@@ -18,10 +18,18 @@ const strings: Strings = {
   form: {
     submit: "Absenden",
     cancel: "Abbrechen",
+    back: "Zurück",
+    continue: "Weiter",
+    change: "Ändern",
+    review: "Prüfen Sie Ihre Antworten",
+    submitAnswers: "Antworten absenden",
+    questionProgress: "Frage {current} von {total}",
+    questionNumber: "Frage {number}",
   },
   errors: {
     unknownMessage: "Unbekannter Fehler",
     issuesTitle: "Probleme",
+    summaryTitle: "Es gibt ein Problem",
     issueMessage: "Fehler: {message}",
   },
   file: {
@@ -128,6 +136,7 @@ const strings: Strings = {
     },
     question: {
       minOccursSingle: "Mindestens eine nicht-leere Antwort ist erforderlich.",
+      answerRequired: "Sie müssen diese Frage beantworten",
       minOccursMultiple:
         "Mindestens {minOccurs} nicht-leere Antworten sind erforderlich.",
       maxOccurs: "Nicht mehr als {maxOccurs} Antworten sind erlaubt.",

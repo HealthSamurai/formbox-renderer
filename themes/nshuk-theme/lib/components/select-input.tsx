@@ -4,7 +4,30 @@ import { useEffect, useRef, useState, useMemo } from "react";
 import type { FocusEvent, KeyboardEvent } from "react";
 import { LoadingSpinner } from "./loading-spinner.tsx";
 
-export function SelectInput({
+import { RadioButtonList } from "./radio-button-list.tsx";
+
+export function SelectInput(properties: SelectInputProperties) {
+  const {
+    options,
+    presentation,
+    searchQuery,
+    customOptionForm,
+    specifyOtherOption,
+  } = properties;
+  if (
+    presentation === "auto" &&
+    !searchQuery &&
+    options.length > 0 &&
+    options.length <= 7 &&
+    !customOptionForm &&
+    !specifyOtherOption
+  ) {
+    return <RadioButtonList {...properties} />;
+  }
+  return <SelectInputInner {...properties} />;
+}
+
+function SelectInputInner({
   options,
   selectedOption,
   onChange,

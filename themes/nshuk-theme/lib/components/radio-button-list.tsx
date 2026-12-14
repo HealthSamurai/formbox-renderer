@@ -1,6 +1,7 @@
 import { styled } from "@linaria/react";
 import { useStrings, type RadioButtonListProperties } from "@formbox/theme";
 import { LoadingSpinner } from "./loading-spinner.tsx";
+import { useFieldsetQuestion } from "./fieldset-context.ts";
 
 export function RadioButtonList({
   options,
@@ -16,6 +17,7 @@ export function RadioButtonList({
   isLoading,
 }: RadioButtonListProperties) {
   const strings = useStrings();
+  const inFieldset = useFieldsetQuestion();
   const selectedToken = selectedOption?.token ?? "";
   const makeInputId = (token: string) => `${id}-${token}`;
 
@@ -44,11 +46,11 @@ export function RadioButtonList({
   return (
     <div
       id={id}
-      className={`nhsuk-radios nhsuk-radios--small nhsuk-u-width-full ${
+      className={`nhsuk-radios nhsuk-u-width-full ${
         orientation === "horizontal" ? "nhsuk-radios--inline" : ""
       }`}
-      role="radiogroup"
-      aria-labelledby={ariaLabelledBy}
+      role={inFieldset ? undefined : "radiogroup"}
+      aria-labelledby={inFieldset ? undefined : ariaLabelledBy}
       aria-describedby={ariaDescribedBy}
       aria-busy={isLoading || undefined}
     >

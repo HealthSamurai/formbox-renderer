@@ -120,7 +120,7 @@ describe("minValueCalculated", () => {
     expect(form.validateAll()).toBe(false);
     expect(
       answer.issues.some((issue) =>
-        issue.diagnostics?.match(/greater than or equal to 20/),
+        issue.diagnostics?.match(/be 20\b.*or more/),
       ),
     ).toBe(true);
 
@@ -219,7 +219,7 @@ describe("minValueCalculated", () => {
     expect(form.validateAll()).toBe(false);
     expect(
       answer.issues.some((issue) =>
-        issue.diagnostics?.match(/greater than or equal to 25/),
+        issue.diagnostics?.match(/be 25\b.*or more/),
       ),
     ).toBe(true);
 

@@ -85,6 +85,7 @@ function Renderer<V extends FhirVersion>({
         launchContext,
         mode,
         theme.customExtensions,
+        theme.entryMode,
       ),
   );
 
@@ -106,6 +107,7 @@ function Renderer<V extends FhirVersion>({
         launchContextReference.current,
         modeReference.current,
         theme.customExtensions,
+        theme.entryMode,
       ),
     );
   }, [
@@ -114,6 +116,7 @@ function Renderer<V extends FhirVersion>({
     questionnaire,
     terminologyServerUrl,
     theme.customExtensions,
+    theme.entryMode,
   ]);
 
   useEffect(() => {

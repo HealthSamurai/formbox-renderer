@@ -102,6 +102,13 @@ export const SingleDropdownSelectControl = observer(
 
     return (
       <SelectInput
+        presentation={
+          node.control === undefined
+            ? "auto"
+            : node.control === "autocomplete" || node.control === "lookup"
+              ? "search"
+              : "dropdown"
+        }
         options={options}
         selectedOption={selectedOption}
         searchQuery={store.searchQuery}
