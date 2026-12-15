@@ -1,8 +1,6 @@
 import type { OptionDisplayProperties } from "@formbox/theme";
 import { styled } from "@linaria/react";
 import { Media } from "./media.tsx";
-import { Chip } from "./multi-select-input.tsx";
-import { Display } from "./select-input.tsx";
 
 export function OptionDisplay({
   children,
@@ -31,9 +29,7 @@ const Wrapper = styled.span`
 const MediaSlot = styled.span`
   max-inline-size: min(24rem, 100%);
 
-  &:empty,
-  ${Display} &,
-  ${Chip} & {
+  &:empty {
     display: none;
   }
 `;

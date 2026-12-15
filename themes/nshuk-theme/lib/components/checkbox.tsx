@@ -16,10 +16,7 @@ export function Checkbox({
       : undefined;
 
   return (
-    <div
-      className="nhsuk-checkboxes nhsuk-checkboxes--small nhsuk-u-width-full"
-      role="group"
-    >
+    <div className="nhsuk-checkboxes nhsuk-u-width-full" role="group">
       <div className="nhsuk-checkboxes__item">
         <input
           className="nhsuk-checkboxes__input"

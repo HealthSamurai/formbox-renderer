@@ -70,6 +70,17 @@ const strings: Strings = {
     previousTargetPage: "Föregående sida {page}",
     nextTargetPage: "Nästa sida {page}",
   },
+  steps: {
+    continue: "Fortsätt",
+    back: "Tillbaka",
+    change: "Ändra",
+    review: "Kontrollera dina svar",
+    notProvided: "Inte angivet",
+    send: "Bekräfta och skicka",
+    problem: "Det finns ett problem",
+    optional: "(valfritt)",
+    question: "Fråga {current} av {total}",
+  },
   language: {
     label: "Språk",
     placeholder: "Välj språk",

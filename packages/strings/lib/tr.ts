@@ -70,6 +70,17 @@ const strings: Strings = {
     previousTargetPage: "Önceki sayfa {page}",
     nextTargetPage: "Sonraki sayfa {page}",
   },
+  steps: {
+    continue: "Devam",
+    back: "Geri",
+    change: "Değiştir",
+    review: "Yanıtlarınızı kontrol edin",
+    notProvided: "Belirtilmedi",
+    send: "Onayla ve gönder",
+    problem: "Bir sorun var",
+    optional: "(isteğe bağlı)",
+    question: "Soru {current} / {total}",
+  },
   language: {
     label: "Dil",
     placeholder: "Dil seçin",

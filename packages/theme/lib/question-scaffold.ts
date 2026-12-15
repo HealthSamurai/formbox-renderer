@@ -11,6 +11,7 @@ export type QuestionScaffoldProperties = {
   signature?: ReactNode;
   isExpandable?: boolean | undefined;
   isExpanded: boolean;
+  onValidate?: (() => boolean) | undefined;
   customExtensions?: CustomExtensionValues | undefined;
 };
 

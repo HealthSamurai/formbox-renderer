@@ -1,17 +1,18 @@
 import { styled } from "@linaria/react";
 import { useStrings, type AnswerListProperties } from "@formbox/theme";
+import { useReview } from "./steps.tsx";
 
 export function AnswerList({ children, onAdd, canAdd }: AnswerListProperties) {
   const strings = useStrings();
+  const review = useReview();
   return (
     <Container>
       {children}
-      {onAdd && (
+      {onAdd && canAdd !== false && !review && (
         <div className="nhsuk-button-group">
           <button
             type="button"
             onClick={onAdd}
-            disabled={canAdd === false}
             className="nhsuk-button nhsuk-button--secondary nhsuk-button--small"
           >
             {strings.selection.addAnother}

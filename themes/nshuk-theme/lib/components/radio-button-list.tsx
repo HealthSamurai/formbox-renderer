@@ -44,7 +44,7 @@ export function RadioButtonList({
   return (
     <div
       id={id}
-      className={`nhsuk-radios nhsuk-radios--small nhsuk-u-width-full ${
+      className={`nhsuk-radios nhsuk-u-width-full ${
         orientation === "horizontal" ? "nhsuk-radios--inline" : ""
       }`}
       role="radiogroup"

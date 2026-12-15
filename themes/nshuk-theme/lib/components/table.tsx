@@ -11,7 +11,7 @@ export function Table({
 
   if (rows.length === 0 || columns.length === 0) {
     return (
-      <p className="nhsuk-body-s nhsuk-u-secondary-text">
+      <p className="nhsuk-body-s nhsuk-u-secondary-text-colour">
         {strings.table.empty}
       </p>
     );

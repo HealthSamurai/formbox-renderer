@@ -1,5 +1,7 @@
 import { useStrings, type AnswerScaffoldProperties } from "@formbox/theme";
 import { styled } from "@linaria/react";
+import { createPortal } from "react-dom";
+import { useNestedSlot, useReview } from "./steps.tsx";
 
 export function AnswerScaffold({
   control,
@@ -9,6 +11,8 @@ export function AnswerScaffold({
   children,
 }: AnswerScaffoldProperties) {
   const strings = useStrings();
+  const review = useReview();
+  const slot = useNestedSlot();
 
   return (
     <Column>
@@ -17,13 +21,12 @@ export function AnswerScaffold({
           {control}
           {errors}
         </ControlColumn>
-        {onRemove && (
+        {onRemove && canRemove !== false && !review && (
           <Remove>
             <div className="nhsuk-button-group">
               <button
                 type="button"
                 onClick={onRemove}
-                disabled={canRemove === false}
                 className="nhsuk-button nhsuk-button--secondary nhsuk-button--small"
               >
                 {strings.group.removeSection}
@@ -32,7 +35,11 @@ export function AnswerScaffold({
           </Remove>
         )}
       </MainRow>
-      <Children>{children}</Children>
+      {slot ? (
+        children && createPortal(children, slot)
+      ) : (
+        <Children>{children}</Children>
+      )}
     </Column>
   );
 }

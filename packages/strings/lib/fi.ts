@@ -70,6 +70,17 @@ const strings: Strings = {
     previousTargetPage: "Edellinen sivu {page}",
     nextTargetPage: "Seuraava sivu {page}",
   },
+  steps: {
+    continue: "Jatka",
+    back: "Takaisin",
+    change: "Muuta",
+    review: "Tarkista vastauksesi",
+    notProvided: "Ei annettu",
+    send: "Vahvista ja lähetä",
+    problem: "Ilmeni ongelma",
+    optional: "(valinnainen)",
+    question: "Kysymys {current}/{total}",
+  },
   language: {
     label: "Kieli",
     placeholder: "Valitse kieli",

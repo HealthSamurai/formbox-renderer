@@ -257,7 +257,7 @@ export abstract class AbstractActualNodeStore
   }
 
   protected get shouldValidate() {
-    return this.form.isSubmitAttempted;
+    return this.form.isValidationRequested(this);
   }
 
   private evaluateEnableWhen(condition: QuestionnaireItemEnableWhen): boolean {

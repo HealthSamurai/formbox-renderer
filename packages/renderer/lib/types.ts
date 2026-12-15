@@ -861,6 +861,7 @@ export interface IForm extends IssueSource {
   readonly headerNodes: Array<IGroupNode>;
   readonly footerNodes: Array<IGroupNode>;
   readonly contentNodes: Array<IPresentableNode>;
+  readonly pages: Array<IPresentableNode> | undefined;
   readonly pagination: FormPagination | undefined;
   readonly expressionResponse: QuestionnaireResponse;
   readonly coordinator: IEvaluationCoordinator;
@@ -885,6 +886,8 @@ export interface IForm extends IssueSource {
   readonly isSubmitAttempted: boolean;
   readonly issues: Array<OperationOutcomeIssue>;
   validateAll(): boolean;
+  validateNode(node: IPresentableNode): boolean;
+  isValidationRequested(node: IPresentableNode): boolean;
   walkNodes(visitor: NodeVisitor): void;
   findNodeByPath(path: NodePath): IPresentableNode | undefined;
 

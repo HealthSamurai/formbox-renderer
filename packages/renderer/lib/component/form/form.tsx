@@ -67,7 +67,13 @@ export const Form = observer(function Form({
       customExtensions={store.customExtensions}
       onSubmit={onSubmit}
       onCancel={() => store.reset()}
-      pagination={store.pagination}
+      readOnly={store.mode === "display"}
+      pagination={
+        store.pagination && {
+          ...store.pagination,
+          allPages: <NodeList nodes={store.pages ?? []} />,
+        }
+      }
     >
       <NodeList nodes={store.contentNodes} />
     </ThemedForm>

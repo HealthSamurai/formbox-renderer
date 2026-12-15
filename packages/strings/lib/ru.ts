@@ -70,6 +70,17 @@ const strings: Strings = {
     previousTargetPage: "Предыдущая страница {page}",
     nextTargetPage: "Следующая страница {page}",
   },
+  steps: {
+    continue: "Продолжить",
+    back: "Назад",
+    change: "Изменить",
+    review: "Проверьте ответы",
+    notProvided: "Не указано",
+    send: "Подтвердить и отправить",
+    problem: "Есть проблема",
+    optional: "(необязательно)",
+    question: "Вопрос {current} из {total}",
+  },
   language: {
     label: "Язык",
     placeholder: "Выберите язык",
