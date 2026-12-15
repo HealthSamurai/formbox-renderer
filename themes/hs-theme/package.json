@@ -52,7 +52,6 @@
   },
   "dependencies": {
     "@formbox/theme": "workspace:*",
-    "@health-samurai/react-components": "1.0.0",
-    "perfect-freehand": "^1.2.3"
+    "@health-samurai/react-components": "1.0.0"
   }
 }

@@ -15,6 +15,8 @@ import { QuantityRenderer } from "./component/question/fhir/quantity/quantity-re
 import { ReferenceRenderer } from "./component/question/fhir/reference/reference-renderer.tsx";
 import { StringRenderer } from "./component/question/fhir/string/string-renderer.tsx";
 import { TimeRenderer } from "./component/question/fhir/time/time-renderer.tsx";
+import { AttachmentDrawingPadRenderer } from "./component/question/renderer/attachment-drawing-pad-renderer.tsx";
+import { AttachmentSignatureRenderer } from "./component/question/renderer/attachment-signature-renderer.tsx";
 import { DropdownSelectRenderer } from "./component/question/renderer/dropdown-select-renderer.tsx";
 import { ListSelectRenderer } from "./component/question/renderer/list-select-renderer.tsx";
 import { NumberSliderRenderer } from "./component/question/renderer/number-slider-renderer.tsx";
@@ -61,6 +63,20 @@ export const questions: QuestionRendererDefinition[] = [
       node.control === "spinner" &&
       (node.type === "integer" || node.type === "decimal"),
     renderer: NumberSpinnerRenderer,
+  },
+  {
+    name: "attachment-signature",
+    priority: 110,
+    matcher: (node): node is IQuestionNode<"attachment"> =>
+      node.control === "signature" && node.type === "attachment",
+    renderer: AttachmentSignatureRenderer,
+  },
+  {
+    name: "attachment-drawing-pad",
+    priority: 110,
+    matcher: (node): node is IQuestionNode<"attachment"> =>
+      node.control === "drawing-pad" && node.type === "attachment",
+    renderer: AttachmentDrawingPadRenderer,
   },
   {
     name: "list-select",

@@ -1,11 +1,21 @@
 import {
+  DrawingCanvas,
   useStrings,
   type SignatureInputProperties,
-  PerfectFreehand as BaseSignatureInput,
 } from "@formbox/theme";
-import { Button, cn } from "@health-samurai/react-components";
-import { useCallback, useState } from "react";
-import { IconButton } from "./icon-button.tsx";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  cn,
+} from "@health-samurai/react-components";
+import type { ComponentProps, ReactNode } from "react";
+import { useState } from "react";
+
+import { MaximizeIcon, MinimizeIcon, TrashIcon } from "./drawing-pad-icons.tsx";
+
+const SIGNATURE_SIZE = { width: 800, height: 320 } as const;
+const SIGNATURE_LINE_WIDTH = 6;
 
 export function SignatureInput({
   id,
@@ -13,69 +23,111 @@ export function SignatureInput({
   disabled,
   ariaLabelledBy,
   ariaDescribedBy,
+  signedAt,
   onChange,
 }: SignatureInputProperties) {
   const strings = useStrings();
-  const [signatureVersion, setSignatureVersion] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
+  const canClear = !disabled && value !== undefined;
 
-  const handleClear = useCallback(() => {
-    if (disabled) {
-      return;
-    }
-    onChange?.();
-    setSignatureVersion((previous) => previous + 1);
-  }, [disabled, onChange]);
-
-  return (
-    <div className="relative inline-flex flex-col items-start">
-      <Button
-        type="button"
-        variant="secondary"
+  const pad = (expanded: boolean) => (
+    <div className="relative">
+      <DrawingCanvas
+        id={expanded ? `${id}-expanded` : id}
+        className={cn(
+          "block h-auto cursor-crosshair touch-none rounded-md border border-border-primary bg-bg-primary outline-none select-none aria-disabled:cursor-not-allowed",
+          expanded
+            ? "w-[min(800px,calc(100dvw-4rem))]"
+            : "w-[320px] max-w-full",
+        )}
+        value={value}
+        {...SIGNATURE_SIZE}
+        lineWidth={SIGNATURE_LINE_WIDTH}
         disabled={disabled}
-        aria-haspopup="dialog"
-        aria-expanded={isOpen}
-        aria-controls={`${id}-dropdown`}
-        onClick={() => setIsOpen((open) => !open)}
-      >
-        {value ? strings.signature.signed : strings.signature.sign}
+        aria-labelledby={ariaLabelledBy}
+        aria-describedby={ariaDescribedBy}
+        onChange={(next) => onChange?.(next)}
+      />
+      {value === undefined ? (
         <span
           aria-hidden
-          data-open={isOpen ? "true" : undefined}
-          className={cn(
-            "inline-block size-0 border-x-[0.25rem] border-t-[0.35rem] border-x-transparent border-t-fg-tertiary transition-transform duration-100",
-            isOpen && "rotate-180",
-          )}
-        />
-      </Button>
-      {isOpen ? (
-        <div
-          id={`${id}-dropdown`}
-          className="dropdown-menu-shadow absolute top-[calc(100%+0.5rem)] left-0 z-10 flex w-[300px] flex-col overflow-hidden rounded-lg border border-border-primary bg-bg-primary"
+          className="pointer-events-none absolute inset-x-6 bottom-[30%] border-b border-dashed border-border-primary pb-1 text-sm text-fg-tertiary select-none"
         >
-          <div className="relative">
-            <BaseSignatureInput
-              className="block h-auto w-full cursor-crosshair touch-none rounded-none border-0 bg-bg-primary outline-none aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
-              key={signatureVersion}
-              id={id}
-              value={value}
-              disabled={disabled}
-              aria-labelledby={ariaLabelledBy}
-              aria-describedby={ariaDescribedBy}
-              onChange={onChange}
-            />
-            {!disabled && value != undefined ? (
-              <div className="absolute top-2 right-2 z-[1]">
-                <IconButton
-                  icon="×"
-                  onClick={handleClear}
-                  label={strings.signature.clearAction}
-                />
-              </div>
-            ) : undefined}
-          </div>
-        </div>
+          {strings.signature.placeholder}
+        </span>
       ) : undefined}
+      {disabled ? undefined : (
+        <div className="absolute top-1 right-1 bottom-1 flex flex-col justify-between">
+          <ToolButton
+            label={
+              expanded
+                ? strings.signature.collapseAction
+                : strings.signature.expandAction
+            }
+            aria-haspopup={expanded ? undefined : "dialog"}
+            onClick={() => setIsOpen(!expanded)}
+          >
+            {expanded ? <MinimizeIcon /> : <MaximizeIcon />}
+          </ToolButton>
+          <ToolButton
+            label={strings.signature.clearAction}
+            className={cn(!canClear && "invisible")}
+            aria-hidden={!canClear}
+            disabled={!canClear}
+            onClick={() => onChange?.()}
+          >
+            <TrashIcon />
+          </ToolButton>
+        </div>
+      )}
     </div>
+  );
+
+  return (
+    <div className="inline-flex max-w-full flex-col gap-1">
+      <div className={cn(disabled && "opacity-60")}>{pad(false)}</div>
+      {value !== undefined && signedAt !== undefined ? (
+        <span className="text-sm text-fg-secondary">
+          {strings.signature.signedAt.replace("{date}", signedAt)}
+        </span>
+      ) : undefined}
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <DialogContent
+          showCloseButton={false}
+          aria-describedby={undefined}
+          className="w-auto max-w-[calc(100dvw-2rem)] p-3 sm:max-w-[calc(100dvw-2rem)]"
+        >
+          <DialogTitle className="sr-only">
+            {strings.signature.expandAction}
+          </DialogTitle>
+          {isOpen ? pad(true) : undefined}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function ToolButton({
+  label,
+  className,
+  children,
+  ...properties
+}: { label: string; children: ReactNode } & Omit<
+  ComponentProps<"button">,
+  "aria-label" | "children"
+>) {
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      className={cn(
+        "inline-flex size-7 items-center justify-center rounded-md bg-bg-primary/80 text-fg-secondary transition-colors hover:bg-bg-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-utility-blue disabled:pointer-events-none [&_svg]:size-4",
+        className,
+      )}
+      {...properties}
+    >
+      {children}
+    </button>
   );
 }

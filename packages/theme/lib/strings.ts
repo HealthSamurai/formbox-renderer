@@ -107,6 +107,20 @@ export type Strings = {
     readonly sign: string;
     readonly signed: string;
     readonly clearAction: string;
+    readonly placeholder: string;
+    readonly expandAction: string;
+    readonly collapseAction: string;
+    /** Shown under a signature; `{date}` is the formatted signing time. */
+    readonly signedAt: string;
+  };
+  readonly drawingPad: {
+    readonly pen: string;
+    readonly eraser: string;
+    readonly color: string;
+    readonly lineWidth: string;
+    readonly clearAction: string;
+    readonly editAction: string;
+    readonly doneAction: string;
   };
   readonly spinner: {
     readonly decrease: string;

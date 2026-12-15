@@ -1,7 +1,7 @@
 import {
   useStrings,
   type SignatureInputProperties,
-  PerfectFreehand as BaseSignatureInput,
+  DrawingCanvas as BaseSignatureInput,
 } from "@formbox/theme";
 import { CloseOutlined, EditOutlined } from "@ant-design/icons";
 import { Button, Popover } from "antd";

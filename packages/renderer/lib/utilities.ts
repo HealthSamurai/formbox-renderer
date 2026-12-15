@@ -168,6 +168,15 @@ function isMergeableObject(value: unknown): value is Record<string, unknown> {
 export const ITEM_CONTROL_SYSTEM =
   "http://hl7.org/fhir/questionnaire-item-control";
 
+/** Item controls the Aidbox form builder writes for attachment questions. */
+export const AIDBOX_ITEM_CONTROL_SYSTEM =
+  "http://aidbox.io/questionnaire-itemControl";
+
+const AIDBOX_ITEM_CONTROLS: ReadonlySet<ItemControl> = new Set<ItemControl>([
+  "signature",
+  "drawing-pad",
+]);
+
 export function getItemControlCode(
   item: QuestionnaireItem,
 ): ItemControl | undefined {
@@ -187,11 +196,22 @@ export function getItemControlCode(
   }
 
   const [coding] = codings;
-  if (!coding || coding.system !== ITEM_CONTROL_SYSTEM) {
+  if (!coding) {
     return undefined;
   }
+
   const code = coding.code as ItemControl;
-  return ITEM_CONTROLS.includes(code) ? code : undefined;
+  if (coding.system === ITEM_CONTROL_SYSTEM) {
+    return ITEM_CONTROLS.includes(code) && !AIDBOX_ITEM_CONTROLS.has(code)
+      ? code
+      : undefined;
+  }
+
+  if (coding.system === AIDBOX_ITEM_CONTROL_SYSTEM) {
+    return AIDBOX_ITEM_CONTROLS.has(code) ? code : undefined;
+  }
+
+  return undefined;
 }
 
 // prettier-ignore
@@ -245,6 +265,7 @@ export const EXT = {
   DEPRECATED_SDC_PREFERRED_TERMINOLOGY_SERVER:
                                   "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-preferredTerminologyServer",
   TRANSLATION:                      "http://hl7.org/fhir/StructureDefinition/translation",
+  AIDBOX_BACKGROUND_IMAGE:          "http://aidbox.io/questionnaire-backgroundImage",
 } as const;
 
 export function answerify<T extends AnswerType>(
@@ -729,29 +750,66 @@ export async function prepareAttachmentFromFile(
   return attachment;
 }
 
-export function prepareSignatureFromDataUrl(
+function parseBase64DataUrl(
   dataUrl: string,
-): Signature | undefined {
-  const trimmed = dataUrl.trim();
-  if (trimmed.length === 0) {
-    return undefined;
-  }
-
+): { contentType: string; data: string } | undefined {
   const match =
-    /^data:(?<sigFormat>[^;,]+)(?:;[^,]+)*;base64,(?<data>.+)$/u.exec(trimmed);
-  if (!match?.groups) {
-    return undefined;
-  }
-
-  const data = match.groups["data"];
+    /^data:(?<contentType>[^;,]+)(?:;[^,]+)*;base64,(?<data>.+)$/u.exec(
+      dataUrl.trim(),
+    );
+  const data = match?.groups?.["data"];
   if (!data) {
     return undefined;
   }
 
   return {
-    sigFormat: match.groups["sigFormat"] ?? "image/png",
+    contentType: match.groups?.["contentType"] ?? "image/png",
     data,
   };
+}
+
+export function prepareSignatureFromDataUrl(
+  dataUrl: string,
+): Signature | undefined {
+  const parsed = parseBase64DataUrl(dataUrl);
+  return parsed
+    ? {
+        when: new Date().toISOString(),
+        sigFormat: parsed.contentType,
+        data: parsed.data,
+      }
+    : undefined;
+}
+
+export function prepareAttachmentFromDataUrl(
+  dataUrl: string,
+): Attachment | undefined {
+  const parsed = parseBase64DataUrl(dataUrl);
+  return parsed
+    ? {
+        contentType: parsed.contentType,
+        data: parsed.data,
+        creation: new Date().toISOString(),
+      }
+    : undefined;
+}
+
+/** Image source for an attachment: inline data as a data URL, otherwise its url. */
+export function prepareDataUrlFromAttachment(
+  attachment: Attachment | undefined,
+): string | undefined {
+  if (attachment?.data != undefined) {
+    return `data:${attachment.contentType ?? "image/png"};base64,${attachment.data}`;
+  }
+  return attachment?.url;
+}
+
+export function getBackgroundImage(
+  item: QuestionnaireItem,
+): string | undefined {
+  return prepareDataUrlFromAttachment(
+    extractExtensionValue("Attachment", item, EXT.AIDBOX_BACKGROUND_IMAGE),
+  );
 }
 
 export function prepareDataUrlFromSignature(

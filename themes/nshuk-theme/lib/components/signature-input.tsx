@@ -1,7 +1,7 @@
 import {
   useStrings,
   type SignatureInputProperties,
-  PerfectFreehand as BaseSignatureInput,
+  DrawingCanvas as BaseSignatureInput,
 } from "@formbox/theme";
 import { styled } from "@linaria/react";
 import { useCallback, useState } from "react";
