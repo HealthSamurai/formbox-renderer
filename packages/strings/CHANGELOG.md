@@ -1,5 +1,24 @@
 # @formbox/strings
 
+## 0.4.4
+
+### Patch Changes
+
+- [#30](https://github.com/HealthSamurai/formbox-renderer/pull/30) [`a3b89d8`](https://github.com/HealthSamurai/formbox-renderer/commit/a3b89d84363d281e91257effcc67f1c26c6e9658) Thanks [@xamelon](https://github.com/xamelon)! - Support the Aidbox `signature` and `drawing-pad` item controls (`http://aidbox.io/questionnaire-itemControl`) on attachment questions. A signature answer is drawn with the theme `SignatureInput`; a drawing pad answer is drawn with the new optional `DrawingPadInput` theme component (pen, eraser, color, line width, clear) over the optional `http://aidbox.io/questionnaire-backgroundImage` extension. Both store a PNG `valueAttachment`. Only `@formbox/hs-theme` provides `DrawingPadInput`; with other themes a drawing pad question falls back to the regular file input.
+
+  In `@formbox/hs-theme` the signature is drawn inline with a "Sign here" hint and can be expanded into a larger dialog; the drawing pad shows a compact preview and opens a dialog with a vertical toolbar for editing. `SignatureInputProperties` gains an optional `signedAt` (the signing time, formatted by the renderer), and the HS theme shows it under the signature; it comes from the attachment `creation` or from `Signature.when`, which the renderer now fills in when a FHIR signature is drawn. New strings: `signature.signedAt`, `signature.placeholder`, `signature.expandAction`, `signature.collapseAction`, `drawingPad.editAction`, `drawingPad.doneAction`.
+
+  Breaking for custom themes: `@formbox/theme` replaces the `PerfectFreehand` export with the raster `DrawingCanvas` (signatures are now PNG instead of SVG).
+
+- [#32](https://github.com/HealthSamurai/formbox-renderer/pull/32) [`fdaeb45`](https://github.com/HealthSamurai/formbox-renderer/commit/fdaeb45bc1558d8e9e5cab88457f113afba0396e) Thanks [@xamelon](https://github.com/xamelon)! - The NHS theme follows the NHS question pages and check answers patterns: one question per page with Back and Continue, "Question N of M", an error summary, then a "Check your answers" page with a Change link for every answer. Pages, groups and nested questions are flattened into steps. A completed response opens straight on the answers. The theme also uses the NHS page layout (header, grey background, footer) and shows choice questions as radios and checkboxes; a select no longer offers search.
+
+  The renderer can validate a single node: `form.validateNode(node)` shows the errors of that node and its descendants only. Theme components receive `onValidate` on `QuestionScaffold`, and `readOnly` and `pagination.allPages` on `Form`.
+
+  `Strings` has a new `steps` section with the texts of the NHS step flow. It is temporary, until themes can ship their own localized strings (#31); a host that builds its own `Strings` has to add it.
+
+- Updated dependencies [[`a3b89d8`](https://github.com/HealthSamurai/formbox-renderer/commit/a3b89d84363d281e91257effcc67f1c26c6e9658), [`fdaeb45`](https://github.com/HealthSamurai/formbox-renderer/commit/fdaeb45bc1558d8e9e5cab88457f113afba0396e)]:
+  - @formbox/theme@0.4.4
+
 ## 0.4.3
 
 ### Patch Changes
