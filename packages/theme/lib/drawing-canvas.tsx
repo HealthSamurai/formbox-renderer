@@ -55,6 +55,8 @@ export function DrawingCanvas({
   >(undefined);
   const lastPointReference = useRef<[number, number] | undefined>(undefined);
   const pointerIdReference = useRef<number | undefined>(undefined);
+  // True while `value` is being drawn back: a stroke made then would be exported without it.
+  const isLoadingValueReference = useRef(false);
 
   const backgroundImage = useLoadedImage(background);
   const canvasWidth = width ?? backgroundImage?.naturalWidth ?? DEFAULT_WIDTH;
@@ -83,15 +85,20 @@ export function DrawingCanvas({
       height: canvas.height,
     };
     context.clearRect(0, 0, canvas.width, canvas.height);
+    isLoadingValueReference.current = value !== undefined;
     if (value === undefined) {
       return;
     }
 
     let cancelled = false;
     void loadImage(value).then((image) => {
-      if (!cancelled && image) {
+      if (cancelled) {
+        return;
+      }
+      if (image) {
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
       }
+      isLoadingValueReference.current = false;
     });
     return () => {
       cancelled = true;
@@ -122,7 +129,7 @@ export function DrawingCanvas({
 
   const onPointerDown = useCallback(
     (event: PointerEvent<HTMLCanvasElement>) => {
-      if (disabled || event.button !== 0) {
+      if (disabled || event.button !== 0 || isLoadingValueReference.current) {
         return;
       }
       const canvas = event.currentTarget;
@@ -213,7 +220,7 @@ function useLoadedImage(
       return;
     }
     let cancelled = false;
-    void loadImage(source).then((image) => {
+    void loadImage(source, true).then((image) => {
       if (!cancelled && image) {
         setLoaded({ source, image });
       }
@@ -228,11 +235,30 @@ function useLoadedImage(
     : undefined;
 }
 
+/**
+ * Loads with CORS so the image can be exported. With `allowTainted`, a server
+ * without CORS headers still yields the image (for its size); exporting it
+ * then fails and `exportDrawing` falls back to the strokes alone.
+ */
 async function loadImage(
   source: string,
+  allowTainted = false,
+): Promise<HTMLImageElement | undefined> {
+  const isCrossOrigin = !source.startsWith("data:");
+  return (
+    (await decodeImage(source, isCrossOrigin)) ??
+    (allowTainted && isCrossOrigin
+      ? await decodeImage(source, false)
+      : undefined)
+  );
+}
+
+async function decodeImage(
+  source: string,
+  useCors: boolean,
 ): Promise<HTMLImageElement | undefined> {
   const image = new Image();
-  if (!source.startsWith("data:")) {
+  if (useCors) {
     image.crossOrigin = "anonymous";
   }
   image.src = source;
