@@ -121,6 +121,11 @@ export class FormStore<V extends FhirVersion = FhirVersion>
   @observable
   private pageIndex = 0;
 
+  private readonly validationRequests = observable.set<IPresentableNode>([], {
+    deep: false,
+    name: "FormStore.validationRequests",
+  });
+
   readonly coordinator = new EvaluationCoordinator();
   readonly questionRendererRegistry: RendererRegistry<
     IQuestionNode,
@@ -377,7 +382,7 @@ export class FormStore<V extends FhirVersion = FhirVersion>
   }
 
   @computed
-  private get pages(): IPresentableNode[] | undefined {
+  get pages(): IPresentableNode[] | undefined {
     const pages = this.nodes.filter(
       (node): node is IGroupNode | IGroupList =>
         isGroupControlNode(node) && node.control === "page" && !node.hidden,
@@ -561,6 +566,26 @@ export class FormStore<V extends FhirVersion = FhirVersion>
     return this.submitAttempted;
   }
 
+  // A node is validated once the form was submitted or validateNode was called
+  // for it or one of its ancestors.
+  isValidationRequested(node: IPresentableNode): boolean {
+    if (this.submitAttempted) return true;
+    for (
+      let current: IPresentableNode | undefined = node;
+      current;
+      current = current.parentStore
+    ) {
+      if (this.validationRequests.has(current)) return true;
+    }
+    return false;
+  }
+
+  @action
+  validateNode(node: IPresentableNode): boolean {
+    this.validationRequests.add(node);
+    return !this.nodeHasErrors(node);
+  }
+
   @computed
   get issues(): OperationOutcomeIssue[] {
     const issues = [
@@ -626,6 +651,7 @@ export class FormStore<V extends FhirVersion = FhirVersion>
   @action
   reset() {
     this.submitAttempted = false;
+    this.validationRequests.clear();
     this.nodes.forEach((node) => this.clearNodeDirty(node));
   }
 

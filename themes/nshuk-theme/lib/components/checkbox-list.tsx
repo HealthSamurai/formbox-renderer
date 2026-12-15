@@ -75,7 +75,7 @@ export function CheckboxList({
   return (
     <div
       id={id}
-      className={`nhsuk-checkboxes nhsuk-checkboxes--small ${
+      className={`nhsuk-checkboxes ${
         orientation === "horizontal" ? "nhsuk-checkboxes--inline" : ""
       }`}
       role="group"

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useMediaQuery } from "../use-media-query.ts";
 import { Media } from "./media.tsx";
 import { Link } from "./link.tsx";
+import { useHeading, useReview } from "./steps.tsx";
 
 export function Label({
   prefix,
@@ -22,6 +23,8 @@ export function Label({
   as = "label",
 }: LabelProperties) {
   const strings = useStrings();
+  const heading = useHeading();
+  const review = useReview();
   const useShortText = useMediaQuery("(max-width: 40rem)");
   const text = useShortText && shortText != undefined ? shortText : children;
   const mediaNode = media && (
@@ -41,6 +44,16 @@ export function Label({
     </SupportLinks>
   );
 
+  // NHS marks optional questions instead of required ones
+  const optional = as === "label" && required === false && !review && (
+    <span> {strings.steps.optional}</span>
+  );
+  const plain = (
+    <>
+      {prefix && <Prefix>{prefix}</Prefix>}
+      {text}
+    </>
+  );
   const content = (
     <>
       {!!onToggleExpanded && (
@@ -64,9 +77,53 @@ export function Label({
       )}
       {prefix && <Prefix>{prefix}</Prefix>}
       {text}
-      {required && <span aria-hidden="true"> *</span>}
+      {optional}
     </>
   );
+
+  if (heading === "summary-key") return <>{plain}</>;
+  if (heading === "summary-section") {
+    return <h2 className="nhsuk-heading-m">{plain}</h2>;
+  }
+  if (heading === "section") {
+    return (
+      <span className="nhsuk-caption-l" id={id}>
+        {plain}
+      </span>
+    );
+  }
+  if (heading === "question") {
+    const extras = (
+      <>
+        {help}
+        {legal}
+        {flyover}
+        {supportLinks}
+        {mediaNode}
+      </>
+    );
+    return as === "label" ? (
+      <>
+        <h1 className="nhsuk-label-wrapper">
+          <label
+            className="nhsuk-label nhsuk-label--l"
+            id={id}
+            htmlFor={htmlFor}
+          >
+            {content}
+          </label>
+        </h1>
+        {extras}
+      </>
+    ) : (
+      <>
+        <h1 className="nhsuk-heading-l" id={id}>
+          {content}
+        </h1>
+        {extras}
+      </>
+    );
+  }
 
   if (as === "legend") {
     return (
@@ -83,8 +140,8 @@ export function Label({
 
   if (as === "label") {
     return (
-      <div className="nhsuk-fieldset__legend nhsuk-fieldset__legend--s">
-        <label className="nhsuk-fieldset__heading" id={id} htmlFor={htmlFor}>
+      <div>
+        <label className="nhsuk-label" id={id} htmlFor={htmlFor}>
           {content}
         </label>
         {supportLinks}
@@ -109,7 +166,7 @@ export function Label({
 }
 
 function Prefix({ children }: { children: ReactNode }) {
-  return <span className="nhsuk-label__prefix">{children} </span>;
+  return <span className="nhsuk-u-font-weight-bold">{children} </span>;
 }
 
 const SupportLinks = styled.div`

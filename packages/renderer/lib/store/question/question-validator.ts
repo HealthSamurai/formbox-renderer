@@ -21,7 +21,7 @@ export class QuestionValidator implements INodeValidator {
       return [];
     }
 
-    if (!this.question.form.isSubmitAttempted) {
+    if (!this.question.form.isValidationRequested(this.question)) {
       return [];
     }
 

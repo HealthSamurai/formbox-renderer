@@ -1,9 +1,6 @@
 import type { FooterProperties } from "@formbox/theme";
 
+// rendered inside the form's nhsuk-footer
 export function Footer({ linkId, children }: FooterProperties) {
-  return (
-    <footer className="nhsuk-footer" role="contentinfo" data-linkid={linkId}>
-      <div className="nhsuk-width-container">{children}</div>
-    </footer>
-  );
+  return <div data-linkid={linkId}>{children}</div>;
 }

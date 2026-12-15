@@ -409,7 +409,7 @@ export class GroupListStore
       this.maxOccursSlot?.error,
     ];
 
-    if (this.form.isSubmitAttempted) {
+    if (this.form.isValidationRequested(this)) {
       issues.push(...this.validator.issues);
     }
 

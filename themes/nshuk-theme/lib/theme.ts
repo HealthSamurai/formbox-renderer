@@ -38,6 +38,7 @@ import { TabContainer } from "./components/tab-container.tsx";
 import { DisplayRenderer } from "./components/display-renderer.tsx";
 import { Link } from "./components/link.tsx";
 import { LanguageSelector } from "./components/language-selector.tsx";
+import { lines, reviewable, withUnit } from "./components/steps.tsx";
 
 export { TextInput } from "./components/text-input.tsx";
 export { TextArea } from "./components/text-area.tsx";
@@ -51,21 +52,29 @@ export { LanguageSelector } from "./components/language-selector.tsx";
 export { Provider } from "./provider.tsx";
 
 export const theme: Theme = {
-  TextInput,
-  TextArea,
-  NumberInput,
-  DateInput,
-  DateTimeInput,
-  TimeInput,
-  SliderInput,
-  SpinnerInput,
+  TextInput: reviewable(TextInput, (p) => p.value),
+  TextArea: reviewable(TextArea, (p) => p.value),
+  NumberInput: reviewable(NumberInput, (p) => withUnit(p.value, p.unitLabel)),
+  DateInput: reviewable(DateInput, (p) => p.value),
+  DateTimeInput: reviewable(DateTimeInput, (p) => p.value),
+  TimeInput: reviewable(TimeInput, (p) => p.value),
+  SliderInput: reviewable(SliderInput, (p) => withUnit(p.value, p.unitLabel)),
+  SpinnerInput: reviewable(SpinnerInput, (p) => withUnit(p.value, p.unitLabel)),
   OptionDisplay,
-  SelectInput,
+  SelectInput: reviewable(SelectInput, (p) => p.selectedOption?.label),
   RadioButton,
-  RadioButtonList,
-  Checkbox,
-  CheckboxList,
-  MultiSelectInput,
+  RadioButtonList: reviewable(RadioButtonList, (p) => p.selectedOption?.label),
+  Checkbox: reviewable(
+    Checkbox,
+    (p, strings) => (p.checked ? strings.value.yes : strings.value.no),
+    (p) => p.label,
+  ),
+  CheckboxList: reviewable(CheckboxList, (p) =>
+    lines(p.selectedOptions.map((o) => o.label)),
+  ),
+  MultiSelectInput: reviewable(MultiSelectInput, (p) =>
+    lines(p.selectedOptions.map((o) => o.label)),
+  ),
   CustomOptionForm,
   Errors,
   Label,
@@ -84,7 +93,7 @@ export const theme: Theme = {
   GroupScaffold,
   Table,
   InputGroup,
-  FileInput,
+  FileInput: reviewable(FileInput, (p) => p.value?.title),
   SignatureInput,
   TabContainer,
   DisplayRenderer,

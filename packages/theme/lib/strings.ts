@@ -72,6 +72,17 @@ export type Strings = {
     readonly previousTargetPage: PlaceholderString<"page">;
     readonly nextTargetPage: PlaceholderString<"page">;
   };
+  readonly steps: {
+    readonly continue: string;
+    readonly back: string;
+    readonly change: string;
+    readonly review: string;
+    readonly notProvided: string;
+    readonly send: string;
+    readonly problem: string;
+    readonly optional: string;
+    readonly question: string;
+  };
   readonly language: {
     readonly label: string;
     readonly placeholder: string;

@@ -18,7 +18,7 @@ export function RadioButton({
       : undefined;
 
   return (
-    <div className="nhsuk-radios nhsuk-radios--small" role="group">
+    <div className="nhsuk-radios" role="group">
       <div className="nhsuk-radios__item">
         <input
           className="nhsuk-radios__input"

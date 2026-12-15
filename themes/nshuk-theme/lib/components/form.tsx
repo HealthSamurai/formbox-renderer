@@ -1,10 +1,11 @@
-import type { FormEvent } from "react";
+import { useEffect, useRef, type FormEvent, type ReactNode } from "react";
 import { useStrings, type FormProperties } from "@formbox/theme";
 import { styled } from "@linaria/react";
+import { StepsProvider, useStepsNavigation } from "./steps.tsx";
 
 export function Form({
   onSubmit,
-  onCancel,
+  readOnly,
   children,
   title,
   description,
@@ -16,239 +17,212 @@ export function Form({
   pagination,
 }: FormProperties) {
   const strings = useStrings();
+  const navigation = useStepsNavigation(readOnly === true);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     onSubmit?.();
   };
-  const handleCancel = onCancel ?? (() => {});
-  const actions = (
-    <>
-      {signature}
-      <ActionButton variant="primary" type="submit" disabled={!onSubmit}>
-        {strings.form.submit}
-      </ActionButton>
-      <ActionButton
-        variant="secondary"
-        type="button"
-        onClick={handleCancel}
-        disabled={!onCancel}
-      >
-        {strings.form.cancel}
-      </ActionButton>
-    </>
-  );
   const header =
     title || description ? (
       <header>
-        {Boolean(title) && (
-          <h1 className="nhsuk-heading-l nhsuk-u-margin-bottom-1">{title}</h1>
-        )}
+        {Boolean(title) && <h1 className="nhsuk-heading-l">{title}</h1>}
         {Boolean(description) && (
-          <span className="nhsuk-caption-l">{description}</span>
+          <p className="nhsuk-lede-text">{description}</p>
         )}
       </header>
     ) : undefined;
-  const top =
-    header || languageSelector ? (
-      <TopRow>
-        {header && <HeaderSlot>{header}</HeaderSlot>}
-        {languageSelector && <LanguageSlot>{languageSelector}</LanguageSlot>}
-      </TopRow>
-    ) : undefined;
-
-  if (pagination) {
-    const paginationItems = getPaginationItems(
-      pagination.current,
-      pagination.total,
-    );
-    const previousPage = Math.max(1, pagination.current - 1);
-    const nextPage = Math.min(pagination.total, pagination.current + 1);
-
-    const goToPage = (page: number) => {
-      if (page === pagination.current) {
-        return;
-      }
-
-      const steps = Math.abs(page - pagination.current);
-      const move =
-        page < pagination.current ? pagination.onPrev : pagination.onNext;
-
-      for (let index = 0; index < steps; index += 1) {
-        move();
-      }
-    };
-
-    return (
-      <form onSubmit={handleSubmit}>
-        {top}
-        {Boolean(errors) && <Slot>{errors}</Slot>}
-        {Boolean(before) && <Slot>{before}</Slot>}
-        {children}
-        <nav
-          className="nhsuk-pagination nhsuk-pagination--numbered"
-          role="navigation"
-          aria-label={strings.pagination.navigation}
+  // One question per page, then check answers, following the NHS question
+  // pages and check answers patterns. Page groups are flattened like any other
+  // group: pagination.allPages carries every page, so the steps run across them.
+  return (
+    <Page title={title} footer={after}>
+      {(navigation.canGoBack || languageSelector) && (
+        <TopRow>
+          {navigation.canGoBack && (
+            <a
+              href="#"
+              className="nhsuk-back-link"
+              onClick={(event) => {
+                event.preventDefault();
+                navigation.back();
+              }}
+            >
+              {strings.steps.back}
+            </a>
+          )}
+          {languageSelector && <LanguageSlot>{languageSelector}</LanguageSlot>}
+        </TopRow>
+      )}
+      <main className="nhsuk-main-wrapper nhsuk-main-wrapper--s">
+        <StepForm
+          noValidate
+          data-steps
+          onSubmit={(event) => {
+            handleSubmit(event);
+            navigation.submitted();
+          }}
         >
-          {pagination.disabledPrev ? undefined : (
-            <a
-              href="#"
-              className="nhsuk-pagination__previous"
-              rel="prev"
-              aria-label={strings.pagination.previousTargetPage.replace(
-                "{page}",
-                String(previousPage),
+          <div className="nhsuk-grid-row">
+            <div className="nhsuk-grid-column-two-thirds">
+              {navigation.problems.length > 0 && (
+                <ErrorSummary title={strings.steps.problem}>
+                  {navigation.problems.map((problem, index) => (
+                    <li key={index}>
+                      <a
+                        href="#"
+                        onClick={(event) => {
+                          event.preventDefault();
+                          navigation.openProblem(problem);
+                        }}
+                      >
+                        {problem.message}
+                      </a>
+                    </li>
+                  ))}
+                </ErrorSummary>
               )}
-              onClick={(event) => {
-                event.preventDefault();
-                pagination.onPrev();
-              }}
-            >
-              <ArrowLeftIcon />
-              <span className="nhsuk-pagination__title">
-                {strings.pagination.previous}
-              </span>
-            </a>
-          )}
-
-          <ul className="nhsuk-pagination__list">
-            {paginationItems.map((item, index) => {
-              if (item.type === "ellipsis") {
-                return (
-                  <li
-                    key={`ellipsis-${index}`}
-                    className="nhsuk-pagination__item nhsuk-pagination__item--ellipsis"
-                  >
-                    {"\u22EF"}
-                  </li>
-                );
-              }
-
-              const itemClassName = item.current
-                ? "nhsuk-pagination__item nhsuk-pagination__item--current"
-                : "nhsuk-pagination__item";
-
-              return (
-                <li key={item.page} className={itemClassName}>
-                  <a
-                    className="nhsuk-pagination__link"
-                    href="#"
-                    aria-label={strings.pagination.pageLabel.replace(
-                      "{page}",
-                      String(item.page),
-                    )}
-                    aria-current={item.current ? "page" : undefined}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      goToPage(item.page);
-                    }}
-                  >
-                    {item.page}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-
-          {pagination.disabledNext ? undefined : (
-            <a
-              href="#"
-              className="nhsuk-pagination__next"
-              rel="next"
-              aria-label={strings.pagination.nextTargetPage.replace(
-                "{page}",
-                String(nextPage),
+              {readOnly ? (
+                header
+              ) : navigation.review ? (
+                <h1 className="nhsuk-heading-l">{strings.steps.review}</h1>
+              ) : (
+                navigation.isDisplay && header
               )}
-              onClick={(event) => {
-                event.preventDefault();
-                pagination.onNext();
-              }}
-            >
-              <span className="nhsuk-pagination__title">
-                {strings.pagination.next}
-              </span>
-              <ArrowRightIcon />
-            </a>
-          )}
-        </nav>
-        <div className="nhsuk-button-group">{actions}</div>
-        {Boolean(after) && <Slot>{after}</Slot>}
-      </form>
-    );
-  }
-
-  return (
-    <form onSubmit={handleSubmit}>
-      {top}
-      {errors}
-      {before}
-      {children}
-      {after}
-      <div className="nhsuk-button-group">{actions}</div>
-    </form>
+              {errors}
+              {before}
+              {navigation.question && (
+                <span className="nhsuk-caption-m">
+                  {strings.steps.question
+                    .replace("{current}", String(navigation.question.current))
+                    .replace("{total}", String(navigation.question.total))}
+                </span>
+              )}
+              <StepsProvider steps={navigation.steps}>
+                {pagination?.allPages ?? children}
+              </StepsProvider>
+              {readOnly ? undefined : navigation.review ? (
+                <>
+                  {signature}
+                  <ActionButton
+                    variant="primary"
+                    type="submit"
+                    disabled={!onSubmit}
+                  >
+                    {strings.steps.send}
+                  </ActionButton>
+                </>
+              ) : (
+                <>
+                  <ActionButton variant="primary" onClick={navigation.next}>
+                    {strings.steps.continue}
+                  </ActionButton>
+                </>
+              )}
+            </div>
+          </div>
+        </StepForm>
+      </main>
+    </Page>
   );
 }
 
-type PaginationItem =
-  | { type: "page"; page: number; current: boolean }
-  | { type: "ellipsis" };
-
-function getPaginationItems(current: number, total: number): PaginationItem[] {
-  const pageSet = new Set<number>([1, total]);
-
-  for (const offset of [-2, -1, 0, 1, 2]) {
-    const page = current + offset;
-    if (page >= 1 && page <= total) {
-      pageSet.add(page);
-    }
-  }
-
-  const pages = [...pageSet].toSorted((a, b) => a - b);
-  const items: PaginationItem[] = [];
-
-  pages.forEach((page, index) => {
-    const previousPage = pages[index - 1];
-    if (previousPage != undefined && page - previousPage > 1) {
-      items.push({ type: "ellipsis" });
-    }
-
-    items.push({ type: "page", page, current: page === current });
-  });
-
-  return items;
+// NHS page shell: header with the service name, the page on the grey body
+// background, and the questionnaire's footer items in the footer.
+function Page({
+  title,
+  footer,
+  children,
+}: {
+  title: string | undefined;
+  footer: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <Root>
+      <header className="nhsuk-header" role="banner">
+        <div className="nhsuk-header__container nhsuk-width-container">
+          <div className="nhsuk-header__service">
+            <NhsLogo />
+            {Boolean(title) && (
+              <span className="nhsuk-header__service-name">{title}</span>
+            )}
+          </div>
+        </div>
+      </header>
+      <div className="nhsuk-width-container">{children}</div>
+      <PageFooter className="nhsuk-footer" role="contentinfo">
+        <div className="nhsuk-width-container">
+          <div className="nhsuk-footer__meta">{footer}</div>
+        </div>
+      </PageFooter>
+    </Root>
+  );
 }
 
-function ArrowLeftIcon() {
+// the logo as nhsuk-frontend's header template draws it
+function NhsLogo() {
   return (
     <svg
-      className="nhsuk-icon nhsuk-icon--arrow-left"
+      className="nhsuk-header__logo"
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      width="16"
-      height="16"
+      viewBox="0 0 200 80"
+      height="40"
+      width="100"
       focusable="false"
-      aria-hidden="true"
+      role="img"
+      aria-label="NHS"
     >
-      <path d="M10.7 6.3c.4.4.4 1 0 1.4L7.4 11H19a1 1 0 0 1 0 2H7.4l3.3 3.3c.4.4.4 1 0 1.4a1 1 0 0 1-1.4 0l-5-5A1 1 0 0 1 4 12c0-.3.1-.5.3-.7l5-5a1 1 0 0 1 1.4 0Z" />
+      <title>NHS</title>
+      <path
+        fill="currentcolor"
+        d="M200 0v80H0V0h200Zm-27.5 5.5c-14.5 0-29 5-29 22 0 10.2 7.7 13.5 14.7 16.3l.7.3c5.4 2 10.1 3.9 10.1 8.4 0 6.5-8.5 7.5-14 7.5s-12.5-1.5-16-3.5L135 70c5.5 2 13.5 3.5 20 3.5 15.5 0 32-4.5 32-22.5 0-19.5-25.5-16.5-25.5-25.5 0-5.5 5.5-6.5 12.5-6.5a35 35 0 0 1 14.5 3l4-13.5c-4.5-2-12-3-20-3Zm-131 2h-22l-14 65H22l9-45h.5l13.5 45h21.5l14-65H64l-9 45h-.5l-13-45Zm63 0h-18l-13 65h17l6-28H117l-5.5 28H129l13.5-65H125L119.5 32h-20l5-24.5Z"
+      />
     </svg>
   );
 }
 
-function ArrowRightIcon() {
+// footer items arrive as an element even when there are none
+const PageFooter = styled.footer`
+  &:not(:has(.nhsuk-footer__meta > *)) {
+    display: none;
+  }
+`;
+
+const Root = styled.div`
+  min-height: 100%;
+  background-color: var(--nhsuk-body-background-colour);
+`;
+
+function ErrorSummary({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  const reference = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    reference.current?.focus();
+  }, [children]);
   return (
-    <svg
-      className="nhsuk-icon nhsuk-icon--arrow-right"
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      width="16"
-      height="16"
-      focusable="false"
-      aria-hidden="true"
-    >
-      <path d="m14.7 6.3 5 5c.2.2.3.4.3.7 0 .3-.1.5-.3.7l-5 5a1 1 0 0 1-1.4-1.4l3.3-3.3H5a1 1 0 0 1 0-2h11.6l-3.3-3.3a1 1 0 1 1 1.4-1.4Z" />
-    </svg>
+    <div className="nhsuk-error-summary" tabIndex={-1} ref={reference}>
+      <div role="alert">
+        <h2 className="nhsuk-error-summary__title">{title}</h2>
+        <div className="nhsuk-error-summary__body">
+          <ul className="nhsuk-list nhsuk-error-summary__list">{children}</ul>
+        </div>
+      </div>
+    </div>
   );
 }
+
+// group headers are only shown while one of their steps is
+const StepForm = styled.form`
+  & [data-group]:not(:has([data-step]:not([hidden]))) {
+    display: none;
+  }
+`;
 
 function ActionButton({
   variant,
@@ -287,23 +261,8 @@ const TopRow = styled.div`
   flex-wrap: wrap;
 `;
 
-const HeaderSlot = styled.div`
-  flex: 1 1 20rem;
-  min-width: 0;
-`;
-
 const LanguageSlot = styled.div`
   flex: 0 0 auto;
   min-width: 0;
   margin-left: auto;
-`;
-
-const Slot = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: var(--nhsuk-spacing-3);
-
-  &:empty {
-    display: none;
-  }
 `;

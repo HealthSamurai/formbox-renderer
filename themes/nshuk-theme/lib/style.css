@@ -30,3 +30,9 @@
 .nhsuk-table__cell > .nhsuk-form-group {
   margin-bottom: 0;
 }
+
+/* nhsuk-frontend leaves field backgrounds to the browser; host resets
+   (e.g. Tailwind preflight) make them transparent on the grey page */
+.nhsuk-frontend-supported :is(.nhsuk-input, .nhsuk-select, .nhsuk-textarea) {
+  background-color: var(--nhsuk-input-background-colour);
+}

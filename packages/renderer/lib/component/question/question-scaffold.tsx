@@ -43,6 +43,7 @@ export const QuestionScaffold = observer(function QuestionScaffold({
       isExpanded={node.isExpanded}
       errors={renderErrors(node)}
       signature={signature}
+      onValidate={() => node.form.validateNode(node)}
       customExtensions={node.customExtensions}
     >
       {children}

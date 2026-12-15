@@ -1,4 +1,5 @@
 import { useStrings, type TabContainerProperties } from "@formbox/theme";
+import { HeadingProvider, useSectionHeading } from "./steps.tsx";
 
 export function TabContainer({
   header,
@@ -9,11 +10,28 @@ export function TabContainer({
   linkId,
 }: TabContainerProperties) {
   const strings = useStrings();
+  const section = useSectionHeading();
 
   if (items.length === 0) {
     return (
       <div className="nhsuk-form-group">
         <div className="nhsuk-hint">{strings.tab.empty}</div>
+      </div>
+    );
+  }
+
+  // one question per page: tabs flatten into their groups like any other
+  if (section) {
+    return (
+      <div data-linkid={linkId} data-group>
+        <HeadingProvider value={section}>{header}</HeadingProvider>
+        {errors}
+        {items.map((item) => (
+          <div key={item.token} data-group>
+            <HeadingProvider value={section}>{item.label}</HeadingProvider>
+            {item.content}
+          </div>
+        ))}
       </div>
     );
   }
